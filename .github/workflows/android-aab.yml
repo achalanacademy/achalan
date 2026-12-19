@@ -15,20 +15,24 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
+      - name: Prepare Android SDK (preinstalled on the runner)
+        run: |
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          echo "Using $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-37" > /dev/null || echo "platform 37 install skipped"
+          echo "sdk.dir=$ANDROID_HOME" > android-app/local.properties
 
       - name: Build release bundle (unsigned)
         working-directory: android-app
-        run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          ./gradlew --no-daemon --stacktrace bundleRelease
+        run: ./gradlew --no-daemon --stacktrace bundleRelease
 
       - name: Publish bundle to the aab-build branch
         run: |
