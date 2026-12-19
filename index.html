@@ -14,7 +14,7 @@
 :root{color-scheme:dark;--bg:#0b1630;--s1:#13224a;--s2:#1b2f60;--line:#2a4078;--ink:#eef2fb;--mut:#a9b6d6;--gold:#e6b84f;--red:#e0353d;--ok:#1f9d55;--bad:#d23a3a;--f:'Nudi','Times New Roman',Times,serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--f);overflow-x:clip;padding-bottom:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--f);overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -32,13 +32,25 @@ h1,h2,h3{line-height:1.2;margin:0}
 #top img{width:44px;height:44px}
 #top b{font-size:22px;color:var(--red);font-weight:700;letter-spacing:.5px}
 #top small{display:block;font-size:13px;color:var(--mut);line-height:1.2}
+#bnav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:860px;margin:0 auto;padding:0 16px 8px}
+#bnav button{background:var(--s2);border:1px solid var(--line);border-radius:12px;min-height:46px;font-size:15px;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;padding:4px 6px}
+#bnav button i{font-style:normal;font-size:18px}
+#bnav button.on{color:#1a1300;background:var(--gold);border-color:var(--gold);font-weight:700}
+@media (max-width:480px){#bnav{padding:0 10px 8px;gap:5px}#bnav button{font-size:14px;padding:4px 2px}#bnav button i{display:none}}
 #back{margin-left:auto;background:var(--s2);border:1px solid var(--line);border-radius:22px;padding:6px 16px;min-height:44px}
 </style>
 <header id="top"><div class="wrap">
   <img src="logo96.png" alt="ಅಚಲನ್ ಲಾಂಛನ">
   <div><b>ಅಚಲನ್</b><small>ಸ್ಪರ್ಧಾತ್ಮಕ ಪರೀಕ್ಷೆಗಳಿಗಾಗಿ</small></div>
   <button id="back" class="hide">← ಹಿಂದೆ</button>
-</div></header>
+</div>
+<nav id="bnav">
+  <button data-go="home"><i>⌂</i>ಮುಖಪುಟ</button>
+  <button data-go="tests"><i>✎</i>ಪರೀಕ್ಷೆಗಳು</button>
+  <button data-go="ca"><i>☰</i>ಪ್ರಚಲಿತ</button>
+  <button data-go="vid"><i>▶</i>ವಿಡಿಯೋ</button>
+</nav>
+</header>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:center;padding:24px 0 8px}
@@ -259,18 +271,7 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
   </div>
 </main>
 
-<style>
-#bnav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--s1);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
-#bnav button{background:none;border:0;min-height:62px;font-size:15px;color:var(--mut);display:grid;place-items:center;line-height:1.2}
-#bnav button i{font-style:normal;font-size:20px}
-#bnav button.on{color:var(--gold)}
-</style>
-<nav id="bnav">
-  <button data-go="home"><i>⌂</i>ಮುಖಪುಟ</button>
-  <button data-go="tests"><i>✎</i>ಪರೀಕ್ಷೆಗಳು</button>
-  <button data-go="ca"><i>☰</i>ಪ್ರಚಲಿತ</button>
-  <button data-go="vid"><i>▶</i>ವಿಡಿಯೋ</button>
-</nav>
+
 
 <script>
 {
