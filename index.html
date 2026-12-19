@@ -74,7 +74,7 @@ h1,h2,h3{line-height:1.2;margin:0}
     <div class="stat"><b id="st-avg">–</b><span>ಸರಾಸರಿ ಅಂಕ %</span></div>
   </div>
   <div class="tiles" id="tiles"></div>
-  <p class="foot"><a href="privacy.html" target="_blank" rel="noopener">ಗೌಪ್ಯತಾ ನೀತಿ / Privacy policy</a> • ಆವೃತ್ತಿ 2.0 • ಸಂಪರ್ಕ: achalanacademy@gmail.com</p>
+  <p class="foot"><a href="privacy.html" target="_blank" rel="noopener">ಗೌಪ್ಯತಾ ನೀತಿ / Privacy policy</a> • ಆವೃತ್ತಿ 2.1 • ಸಂಪರ್ಕ: achalanacademy@gmail.com</p>
 </main>
 
 <style>
@@ -202,6 +202,51 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
 .catest{display:flex;align-items:center;gap:12px;background:var(--s2);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;width:100%;text-align:left;margin:6px 0 10px;min-height:56px}
 .empty{color:var(--mut);text-align:center;padding:30px 0}
 </style>
+<style>
+.vid h2{color:var(--gold);margin:16px 0 4px}
+.vid .sub{color:var(--mut);margin:0 0 12px}
+.vid h3{margin:22px 0 8px;font-size:19px}
+.vframe{position:relative;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vnote{color:var(--mut);font-size:14px;margin:6px 0 0}
+.ytbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 8px;min-height:52px;border-radius:12px;background:var(--red);color:#fff;text-decoration:none;font-size:17px}
+.lq{background:var(--s1);border:1px solid var(--gold);border-radius:14px;padding:14px;margin:14px 0}
+.lq h3{margin:0 0 8px;color:var(--gold);font-size:19px}
+.lq input{width:100%;box-sizing:border-box;min-height:48px;margin:6px 0;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:#fff;font:inherit;font-size:17px}
+.lq .btn{width:100%;min-height:50px;border-radius:12px;border:0;background:var(--gold);color:#0b1630;font:inherit;font-size:17px;font-weight:bold;margin-top:8px}
+.lq .btn2{background:none;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:0 12px;font:inherit;font-size:14px}
+.lq .qq{font-size:18px;line-height:1.5;margin:6px 0 10px}
+.lq .lo{display:block;width:100%;text-align:left;min-height:50px;margin:7px 0;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:#fff;font:inherit;font-size:17px}
+.lq .lo.pick{border-color:var(--gold);background:#3a3420}
+.lq .lo.ok{background:#1f8f4e;border-color:#1f8f4e}
+.lq .lo.bad{background:#a8262d;border-color:#a8262d}
+.lq .msg{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--s2);font-size:17px}
+.lq .msg.ok{background:#14532d}.lq .msg.bad{background:#6b1a1f}
+.lq .meta{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:14px;gap:8px}
+.lq .tm{color:var(--gold);font-family:'Times New Roman',serif;font-size:18px}
+.lb{width:100%;border-collapse:collapse;margin-top:10px;font-size:16px}
+.lb td{padding:7px 6px;border-bottom:1px solid var(--line)}
+.lb td:first-child{width:34px;color:var(--gold);font-family:'Times New Roman',serif;font-weight:bold}
+.lb td:last-child{text-align:right;white-space:nowrap}
+.lb tr.me td{background:#3a3420}
+.lb small{color:var(--mut)}
+.live{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:6px}
+</style>
+<main id="v-vid" class="wrap hide">
+  <div class="vid">
+    <h2>ವಿಡಿಯೋ ತರಗತಿಗಳು</h2>
+    <p class="sub">ಅಚಲನ್ YouTube ಚಾನೆಲ್‌ನ ನೇರ ಮತ್ತು ಹಳೆಯ ತರಗತಿಗಳು. ವೀಕ್ಷಿಸಲು ಇಂಟರ್ನೆಟ್ ಬೇಕು.</p>
+    <p class="vnote hide" id="voff">ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಇಲ್ಲ. ಸಂಪರ್ಕ ಬಂದ ನಂತರ ಮತ್ತೆ ತೆರೆಯಿರಿ.</p>
+    <h3><span class="live"></span>ನೇರ ತರಗತಿ</h3>
+    <div class="vframe" id="vlive"></div>
+    <p class="vnote">ನೇರ ತರಗತಿ ನಡೆಯುತ್ತಿರುವಾಗ ಮಾತ್ರ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>
+    <section class="lq hide" id="lq" aria-live="polite"></section>
+    <h3>ಎಲ್ಲಾ ವಿಡಿಯೋಗಳು</h3>
+    <div class="vframe" id="vall"></div>
+    <p class="vnote">ಪ್ಲೇಲಿಸ್ಟ್ ಬಟನ್ (☰) ಒತ್ತಿ ಬೇರೆ ವಿಡಿಯೋ ಆರಿಸಿ.</p>
+    <a class="ytbtn" href="https://www.youtube.com/@achalanacademy" target="_blank" rel="noopener">▶ YouTube ನಲ್ಲಿ ತೆರೆಯಿರಿ / Subscribe ಮಾಡಿ</a>
+  </div>
+</main>
 <main id="v-ca" class="wrap hide">
   <div class="ca">
     <h2>ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು 2026</h2>
@@ -215,7 +260,7 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
 </main>
 
 <style>
-#bnav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--s1);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+#bnav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--s1);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
 #bnav button{background:none;border:0;min-height:62px;font-size:15px;color:var(--mut);display:grid;place-items:center;line-height:1.2}
 #bnav button i{font-style:normal;font-size:20px}
 #bnav button.on{color:var(--gold)}
@@ -224,6 +269,7 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
   <button data-go="home"><i>⌂</i>ಮುಖಪುಟ</button>
   <button data-go="tests"><i>✎</i>ಪರೀಕ್ಷೆಗಳು</button>
   <button data-go="ca"><i>☰</i>ಪ್ರಚಲಿತ</button>
+  <button data-go="vid"><i>▶</i>ವಿಡಿಯೋ</button>
 </nav>
 
 <script>
@@ -254,10 +300,10 @@ const label=p=>p.set==='ca'?'ಪ್ರಚಲಿತ ಮಾದರಿ ಪರೀಕ�
 const mins=p=>p.n; /* 1 minute per question */
 
 /* ---------- views ---------- */
-const views=['home','list','mode','quiz','res','ca'];
+const views=['home','list','mode','quiz','res','ca','vid'];
 function show(v,navKey){
   views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
-  $('back').classList.toggle('hide',v==='home'||v==='ca'||(v==='list'&&navKey==='tests'));
+  $('back').classList.toggle('hide',v==='home'||v==='ca'||v==='vid'||(v==='list'&&navKey==='tests'));
   document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.go===navKey));
   if(v!=='quiz')stopTick();
   scrollTo(0,0);
@@ -445,6 +491,95 @@ function drawCA(){
     return h+`<article class="ev"><h3><em>${e.n}</em><span>${esc(e.t)}</span></h3><span class="tag">${esc(e.c)}</span>${e.p.length?`<ul>${e.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</article>`}).join('');
 }
 
+/* ---------- videos ---------- */
+const YT='UChUCLc8gA_HmsMLyrggrB8A';
+function frame(el,src,title){if(el.firstChild)return;const f=document.createElement('iframe');f.src=src;f.title=title;f.loading='lazy';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';el.appendChild(f)}
+function vid(){
+  show('vid','vid');lqStart();history.replaceState(null,'','#videos');
+  const off=!navigator.onLine;$('voff').classList.toggle('hide',!off);if(off)return;
+  frame($('vlive'),'https://www.youtube.com/embed/live_stream?channel='+YT,'ಅಚಲನ್ ನೇರ ತರಗತಿ');
+  frame($('vall'),'https://www.youtube.com/embed/videoseries?list=UU'+YT.slice(2),'ಅಚಲನ್ ವಿಡಿಯೋಗಳು');
+}
+
+/* ---------- live quiz + leaderboard ---------- */
+const QURL='https://script.google.com/macros/s/AKfycbymFvpjfIX3Tn7DAw0oGu-p1Hy-auz_CSh-e2RbZ6xAh1tLzrh_SdLQqq_bGmm66mwo/exec'; /* Apps Script Web app URL ಇಲ್ಲಿ */
+let LQ={s:null,t0:{},timer:null,cd:null,lbKey:'',lb:null,busy:false,err:''};
+const lqOn=()=>QURL&&!$('v-vid').classList.contains('hide')&&!document.hidden;
+const pl=()=>store.player;
+function lqStart(){
+  if(!QURL)return;
+  $('lq').classList.remove('hide');
+  lqDraw();lqPoll();
+}
+function lqSchedule(){clearTimeout(LQ.timer);LQ.timer=setTimeout(lqPoll,4000+Math.random()*2500)}
+async function lqPoll(){
+  if(!lqOn())return;
+  try{const s=await getJ(QURL+'?a=state');LQ.err='';
+    if(s.status==='open'&&!LQ.t0[s.sid+'|'+s.qid])LQ.t0[s.sid+'|'+s.qid]=Date.now();
+    const ch=!LQ.s||LQ.s.qid!==s.qid||LQ.s.status!==s.status||LQ.s.sid!==s.sid;LQ.s=s;
+    if(s.status==='closed'&&LQ.lbKey!==s.sid+'|'+s.qid){LQ.lbKey=s.sid+'|'+s.qid;lqBoard()}
+    if(ch)lqDraw();
+  }catch(e){LQ.err='ಸಂಪರ್ಕ ಸಿಗುತ್ತಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ…';lqDraw()}
+  lqSchedule();
+}
+async function lqBoard(){
+  try{const p=pl();LQ.lb=await getJ(QURL+'?a=lb'+(p?'&pid='+encodeURIComponent(p.pid):''));lqDraw()}catch(e){}
+}
+const myAns=s=>(store.qa||{})[s.sid+'|'+s.qid];
+function lqDraw(){
+  const el=$('lq');if(!el)return;
+  clearInterval(LQ.cd);
+  const p=pl(),s=LQ.s;
+  let h='<h3>🏆 ಲೈವ್ ರಸಪ್ರಶ್ನೆ</h3>';
+  if(!p){
+    el.innerHTML=h+`<p>ನೇರ ತರಗತಿಯ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ ಲೀಡರ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಸ್ಥಾನ ಪಡೆಯಿರಿ. ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಊರು ಲೀಡರ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಎಲ್ಲರಿಗೂ ಕಾಣುತ್ತದೆ.</p>
+      <input id="lq-name" maxlength="24" placeholder="ನಿಮ್ಮ ಹೆಸರು" aria-label="ನಿಮ್ಮ ಹೆಸರು"><input id="lq-place" maxlength="24" placeholder="ಊರು (ಐಚ್ಛಿಕ)" aria-label="ಊರು">
+      <button class="btn" id="lq-join">ಸೇರಿ</button>`;return}
+  h+=`<div class="meta"><span>👤 ${esc(p.name)}${p.place?' • '+esc(p.place):''}</span><button class="btn2" id="lq-edit">ಹೆಸರು ಬದಲಿಸಿ</button></div>`;
+  if(LQ.err)h+=`<p class="msg">${LQ.err}</p>`;
+  if(!s){el.innerHTML=h+'<p class="msg">ಲೋಡ್ ಆಗುತ್ತಿದೆ…</p>';return}
+  if(s.status==='idle'||!s.qid){h+='<p class="msg">ಮುಂದಿನ ಪ್ರಶ್ನೆಗಾಗಿ ಕಾಯಿರಿ… ನೇರ ತರಗತಿಯಲ್ಲಿ ಪ್ರಶ್ನೆ ಬಂದ ಕೂಡಲೇ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>'}
+  else{
+    const mine=myAns(s);
+    h+=`<div class="meta"><span>ಪ್ರಶ್ನೆ ${s.n}</span>${s.status==='open'?'<span class="tm" id="lq-left"></span>':''}</div><div class="qq">${esc(s.q)}</div>`;
+    h+=s.o.map((o,i)=>{const k=i+1;let c='lo';
+      if(s.status==='closed'){if(k===s.ans)c+=' ok';else if(k===mine)c+=' bad'}else if(k===mine)c+=' pick';
+      return `<button class="${c}" data-lq="${k}" ${s.status!=='open'||mine?'disabled':''}>(${k}) ${esc(o)}</button>`}).join('');
+    if(s.status==='open')h+=mine?`<p class="msg">ನಿಮ್ಮ ಉತ್ತರ (${mine}) ದಾಖಲಾಗಿದೆ. ಸಮಯ ಮುಗಿದ ನಂತರ ಫಲಿತಾಂಶ ಕಾಣುತ್ತದೆ.</p>`:'';
+    else{const ok=mine===s.ans;
+      h+=!mine?`<p class="msg">ನೀವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸಿಲ್ಲ. ಸರಿ ಉತ್ತರ: (${s.ans}) ${esc(s.o[s.ans-1])}</p>`
+        :ok?`<p class="msg ok">✓ ಅಭಿನಂದನೆ! ನಿಮ್ಮ ಉತ್ತರ (${mine}) ಸರಿ.</p>`
+        :`<p class="msg bad">✗ ನಿಮ್ಮ ಉತ್ತರ (${mine}) ತಪ್ಪು. ಸರಿ ಉತ್ತರ: (${s.ans}) ${esc(s.o[s.ans-1])}</p>`}
+  }
+  const b=LQ.lb&&LQ.lb.board;
+  if(b&&b.top&&b.top.length&&s&&b.sid===s.sid){
+    h+=`<h3 style="margin-top:16px">ಲೀಡರ್‌ಬೋರ್ಡ್</h3>`;
+    if(LQ.lb.me)h+=`<p class="msg">ನಿಮ್ಮ ಸ್ಥಾನ: <b>${LQ.lb.me.rank}</b> / ${b.total} • ಸರಿ ${LQ.lb.me.c} • ತಪ್ಪು ${LQ.lb.me.w}</p>`;
+    h+='<table class="lb">'+b.top.slice(0,10).map((r,i)=>`<tr class="${r.pid===p.pid?'me':''}"><td>${i+1}</td><td>${esc(r.name)}${r.place?`<br><small>${esc(r.place)}</small>`:''}</td><td>✓ ${r.c}<br><small>${r.t} ಸೆ</small></td></tr>`).join('')+'</table>';
+  }
+  el.innerHTML=h;
+  if(s&&s.status==='open'){const end=Date.now()+s.left*1000;const tk=()=>{const l=Math.max(0,Math.round((end-Date.now())/1000));const t=$('lq-left');if(t)t.textContent=l?'⏱ '+l+' ಸೆ':'ಸಮಯ ಮುಗಿದಿದೆ';if(!l)clearInterval(LQ.cd)};tk();LQ.cd=setInterval(tk,1000)}
+}
+async function lqAnswer(k){
+  const s=LQ.s,p=pl();if(!s||!p||s.status!=='open'||myAns(s)||LQ.busy)return;
+  LQ.busy=true;store.qa=store.qa||{};store.qa[s.sid+'|'+s.qid]=k;
+  const ks=Object.keys(store.qa);if(ks.length>200)delete store.qa[ks[0]];save();lqDraw();
+  try{const r=await fetch(QURL,{method:'POST',body:JSON.stringify({a:'answer',pid:p.pid,name:p.name,place:p.place,qid:s.qid,c:k,ms:Date.now()-(LQ.t0[s.sid+'|'+s.qid]||Date.now())})}).then(r=>r.json());
+    if(r.error==='closed'){delete store.qa[s.sid+'|'+s.qid];save();LQ.err='ಸಮಯ ಮುಗಿದಿದ್ದರಿಂದ ಉತ್ತರ ದಾಖಲಾಗಲಿಲ್ಲ.';}
+    else if(r.error){delete store.qa[s.sid+'|'+s.qid];save();LQ.err='ಉತ್ತರ ಕಳುಹಿಸಲು ಆಗಲಿಲ್ಲ, ಮತ್ತೆ ಒತ್ತಿ.'}
+  }catch(e){delete store.qa[s.sid+'|'+s.qid];save();LQ.err='ಉತ್ತರ ಕಳುಹಿಸಲು ಆಗಲಿಲ್ಲ, ಮತ್ತೆ ಒತ್ತಿ.'}
+  LQ.busy=false;lqDraw();setTimeout(()=>{LQ.err='';},4000);
+}
+document.addEventListener('visibilitychange',()=>{if(lqOn()){clearTimeout(LQ.timer);lqPoll()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.lq)return lqAnswer(+b.dataset.lq);
+  if(b.id==='lq-join'){const n=$('lq-name').value.trim().slice(0,24),pc=$('lq-place').value.trim().slice(0,24);
+    if(!n){$('lq-name').focus();return}
+    store.lqpid=store.lqpid||(Date.now().toString(36)+Math.random().toString(36).slice(2,8));store.player={pid:store.lqpid,name:n,place:pc};save();lqDraw();return}
+  if(b.id==='lq-edit'){const old=pl();store.lqpid=store.lqpid||old.pid;store.player=null;lqDraw();$('lq-name').value=old.name;$('lq-place').value=old.place||'';return}
+});
+
 /* ---------- navigation ---------- */
 function goBack(){
   const inQuiz=!$('v-quiz').classList.contains('hide')||!$('v-res').classList.contains('hide');
@@ -457,6 +592,7 @@ function goBack(){
 function route(){
   const h=location.hash.slice(1);
   if(h==='current-affairs')return ca();
+  if(h==='videos')return vid();
   if(h==='tests')return tests();
   if(h==='social')return list('ss');
   if(h==='general')return list('gk');
@@ -469,7 +605,7 @@ function route(){
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.go){b.dataset.go==='home'?(home(),show('home','home'),history.replaceState(null,'','#')):b.dataset.go==='tests'?tests():ca();return}
+  if(b.dataset.go){b.dataset.go==='home'?(home(),show('home','home'),history.replaceState(null,'','#')):b.dataset.go==='tests'?tests():b.dataset.go==='vid'?vid():ca();return}
   if(b.dataset.set)return list(b.dataset.set);
   if(b.dataset.set2)return list(b.dataset.set2,true);
   if(b.dataset.ca)return ca();
