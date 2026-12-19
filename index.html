@@ -211,6 +211,13 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
 .ev ul{margin:6px 0 0;padding-left:20px}
 .ev li{margin:3px 0;font-size:16px}
 .mh{margin:22px 0 6px;font-size:20px;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:6px}
+.dn{background:var(--s2);border:1px solid var(--gold);border-radius:14px;margin:0 0 10px;overflow:hidden}
+.dn summary{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:56px;cursor:pointer;list-style:none}
+.dn summary::-webkit-details-marker{display:none}
+.dn summary .en{font-family:'Times New Roman',serif;font-size:18px;font-weight:bold;color:var(--gold)}
+.dn .dnbody{padding:0 12px 12px}
+.dn .dnframe{width:100%;height:420px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.dn a{display:inline-block;margin-top:10px;color:var(--gold)}
 .catest{display:flex;align-items:center;gap:12px;background:var(--s2);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;width:100%;text-align:left;margin:6px 0 10px;min-height:56px}
 .empty{color:var(--mut);text-align:center;padding:30px 0}
 </style>
@@ -263,6 +270,9 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
   <div class="ca">
     <h2>ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು 2026</h2>
     <p class="sub" id="casub"></p>
+    <details class="dn" id="dn"><summary><span style="font-size:22px;color:var(--gold)">📄</span><span><span class="en">Daily Notes</span> – ಪ್ರತಿದಿನದ ಅಧ್ಯಯನ ನೋಟ್ಸ್ (ಒತ್ತಿ ತೆರೆಯಿರಿ)</span></summary>
+      <div class="dnbody"><iframe class="dnframe" id="dnf" title="Daily Notes" loading="lazy"></iframe>
+      <a href="https://drive.google.com/drive/folders/1Roj65hmhVKilLCWPGvCtmzqgyjF8f0Cq" target="_blank" rel="noopener">Google Drive ನಲ್ಲಿ ತೆರೆಯಿರಿ / ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ↗</a></div></details>
     <button class="catest" id="catest"><span style="font-size:22px;color:var(--gold)">✎</span><span><b>ಮಾದರಿ ಪರೀಕ್ಷೆ</b> – ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳ 25 ಪ್ರಶ್ನೆಗಳು</span></button>
     <div class="chips" id="months"></div>
     <div class="chips" id="cats"></div>
@@ -492,6 +502,7 @@ function drawCA(){
     return h+`<article class="ev"><h3><em>${e.n}</em><span>${esc(e.t)}</span></h3><span class="tag">${esc(e.c)}</span>${e.p.length?`<ul>${e.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</article>`}).join('');
 }
 
+$('dn').addEventListener('toggle',()=>{const f=$('dnf');if($('dn').open&&!f.src)f.src='https://drive.google.com/embeddedfolderview?id=1Roj65hmhVKilLCWPGvCtmzqgyjF8f0Cq#list'});
 /* ---------- videos ---------- */
 const YT='UChUCLc8gA_HmsMLyrggrB8A';
 function frame(el,src,title){if(el.firstChild)return;const f=document.createElement('iframe');f.src=src;f.title=title;f.loading='lazy';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';el.appendChild(f)}
