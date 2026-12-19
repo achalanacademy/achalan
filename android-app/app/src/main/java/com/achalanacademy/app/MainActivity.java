@@ -32,7 +32,8 @@ import android.window.OnBackInvokedDispatcher;
 public class MainActivity extends Activity {
 
     private static final String HOME = "https://achalanacademy.github.io/achalan/";
-    private static final String HOST = "achalanacademy.github.io";
+    private static final java.util.Set<String> HOSTS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "achalanacademy.github.io", "achalanacademy.com", "www.achalanacademy.com"));
     private static final String OFFLINE = "file:///android_asset/offline.html";
 
     private FrameLayout root;
@@ -73,7 +74,7 @@ public class MainActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setCacheMode(isOnline() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
-        s.setUserAgentString(s.getUserAgentString() + " AchalanApp/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " AchalanApp/1.1");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -81,7 +82,7 @@ public class MainActivity extends Activity {
                 if (!request.isForMainFrame()) return false;
                 Uri uri = request.getUrl();
                 String scheme = uri.getScheme();
-                if (("https".equals(scheme) || "http".equals(scheme)) && HOST.equals(uri.getHost())) {
+                if (("https".equals(scheme) || "http".equals(scheme)) && HOSTS.contains(uri.getHost())) {
                     return false; // stay inside the app
                 }
                 if ("file".equals(scheme)) return false;
