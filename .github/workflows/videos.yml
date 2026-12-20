@@ -1,0 +1,29 @@
+name: Update video list
+on:
+  schedule:
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/videos.yml', '.github/scripts/videos.py']
+permissions:
+  contents: write
+concurrency: videos
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q yt-dlp
+      - run: python .github/scripts/videos.py
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- videos.json 2>/dev/null && git ls-files --error-unmatch videos.json >/dev/null 2>&1; then echo "no change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add videos.json
+          git commit -m "Update video list"
+          git pull --rebase -q origin main
+          git push

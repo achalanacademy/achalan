@@ -225,6 +225,15 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
 .vid h2{color:var(--gold);margin:16px 0 4px}
 .vid .sub{color:var(--mut);margin:0 0 12px}
 .vid h3{margin:22px 0 8px;font-size:19px}
+.vsearch{width:100%;margin:12px 0 10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:16px}
+.vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:14px}
+.vitem{display:flex;flex-direction:column;text-align:left;background:var(--s2);border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:0;color:var(--ink);cursor:pointer}
+.vitem.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.vitem img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;display:block}
+.vitem span{padding:8px 10px;font-size:14px;line-height:1.45}
+.vitem small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
+.vmore{grid-column:1/-1;min-height:46px;border-radius:12px;border:1px solid var(--gold);background:none;color:var(--gold);font:inherit;font-size:15px}
+@media (max-width:480px){.vlist{grid-template-columns:1fr 1fr;gap:8px}.vitem span{font-size:13px;padding:6px 8px}}
 .vframe{position:relative;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vnote{color:var(--mut);font-size:14px;margin:6px 0 0}
@@ -262,7 +271,9 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
     <section class="lq hide" id="lq" aria-live="polite"></section>
     <h3>ಎಲ್ಲಾ ವಿಡಿಯೋಗಳು</h3>
     <div class="vframe" id="vall"></div>
-    <p class="vnote">ಪ್ಲೇಲಿಸ್ಟ್ ಬಟನ್ (☰) ಒತ್ತಿ ಬೇರೆ ವಿಡಿಯೋ ಆರಿಸಿ.</p>
+    <p class="vnote" id="vnow"></p>
+    <input class="vsearch" id="vq" type="search" placeholder="ವಿಡಿಯೋ ಹುಡುಕಿ… (ಉದಾ: ಮೌರ್ಯ, ಪ್ರಚಲಿತ)" aria-label="ವಿಡಿಯೋ ಹುಡುಕಿ">
+    <div class="vlist" id="vlist"></div>
     <a class="ytbtn" href="https://www.youtube.com/@achalanacademy" target="_blank" rel="noopener">▶ YouTube ನಲ್ಲಿ ತೆರೆಯಿರಿ / Subscribe ಮಾಡಿ</a>
   </div>
 </main>
@@ -510,8 +521,29 @@ function vid(){
   show('vid','vid');lqStart();history.replaceState(null,'','#videos');
   const off=!navigator.onLine;$('voff').classList.toggle('hide',!off);if(off)return;
   frame($('vlive'),'https://www.youtube.com/embed/live_stream?channel='+YT,'ಅಚಲನ್ ನೇರ ತರಗತಿ');
-  frame($('vall'),'https://www.youtube.com/embed/videoseries?list=UU'+YT.slice(2),'ಅಚಲನ್ ವಿಡಿಯೋಗಳು');
+  vlistLoad();
 }
+let VL=null,VSHOW=24,VCUR='';
+function vplay(id,title,auto){const el=$('vall');el.innerHTML='';frame(el,'https://www.youtube.com/embed/'+id+'?rel=0'+(auto?'&autoplay=1':''),title);VCUR=id;
+  $('vnow').innerHTML='▶ '+esc(title)+' &nbsp;<a href="https://youtu.be/'+id+'" target="_blank" rel="noopener" style="color:var(--gold)">YouTube ನಲ್ಲಿ ತೆರೆಯಿರಿ ↗</a>';
+  document.querySelectorAll('.vitem').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
+async function vlistLoad(){
+  if(!VL){try{VL=(await (await fetch('videos.json',{cache:'no-cache'})).json()).videos||[]}catch(e){VL=[]}}
+  if(!VL.length){frame($('vall'),'https://www.youtube.com/embed/videoseries?list=UU'+YT.slice(2),'ಅಚಲನ್ ವಿಡಿಯೋಗಳು');$('vq').classList.add('hide');return}
+  if(!VCUR)vplay(VL[0].id,VL[0].title,false);
+  vdraw();
+}
+function vdraw(){
+  const q=($('vq').value||'').trim().toLowerCase();
+  const all=q?VL.filter(v=>v.title.toLowerCase().includes(q)):VL;
+  const list=all.slice(0,q?200:VSHOW);
+  $('vlist').innerHTML=list.map(v=>'<button class="vitem'+(v.id===VCUR?' on':'')+'" data-id="'+v.id+'"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg"><span>'+esc(v.title)+(v.kind==='live'?'<small>● ನೇರ ತರಗತಿ</small>':(v.date?'<small>'+v.date.split('-').reverse().join('-')+'</small>':''))+'</span></button>').join('')
+    +(!q&&all.length>VSHOW?'<button class="vmore" id="vmore">ಇನ್ನಷ್ಟು ವಿಡಿಯೋಗಳು ('+(all.length-VSHOW)+')</button>':'')
+    +(q&&!all.length?'<p class="vnote">ಈ ಪದದ ವಿಡಿಯೋ ಸಿಗಲಿಲ್ಲ.</p>':'');
+}
+$('vlist').addEventListener('click',e=>{const m=e.target.closest('#vmore');if(m){VSHOW+=24;vdraw();return}
+  const b=e.target.closest('.vitem');if(!b)return;const v=VL.find(x=>x.id===b.dataset.id);vplay(v.id,v.title,true);$('vall').scrollIntoView({behavior:'smooth',block:'center'})});
+$('vq').addEventListener('input',vdraw);
 
 /* ---------- live quiz + leaderboard ---------- */
 const QURL='https://script.google.com/macros/s/AKfycbymFvpjfIX3Tn7DAw0oGu-p1Hy-auz_CSh-e2RbZ6xAh1tLzrh_SdLQqq_bGmm66mwo/exec'; /* Apps Script Web app URL ಇಲ್ಲಿ */
