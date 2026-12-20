@@ -37,6 +37,11 @@ h1,h2,h3{line-height:1.2;margin:0}
 #bnav button i{font-style:normal;font-size:18px}
 #bnav button.on{color:#1a1300;background:var(--gold);border-color:var(--gold);font-weight:700}
 @media (max-width:480px){#bnav{padding:0 10px 8px;gap:5px}#bnav button{font-size:14px;padding:4px 2px}#bnav button i{display:none}}
+.livebar{display:none;max-width:860px;margin:0 auto 8px;padding:0 16px}
+.livebar.on{display:block}
+.livebar button{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:0;border-radius:12px;background:#d7263d;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;animation:lbp 1.6s infinite}
+.livebar i{width:12px;height:12px;border-radius:50%;background:#fff;display:inline-block;animation:lbd 1s infinite}
+@keyframes lbd{50%{opacity:.25}}@keyframes lbp{50%{box-shadow:0 0 0 6px rgba(215,38,61,.25)}}
 #back{margin-left:auto;background:var(--s2);border:1px solid var(--line);border-radius:22px;padding:6px 16px;min-height:44px}
 </style>
 <header id="top"><div class="wrap">
@@ -50,6 +55,7 @@ h1,h2,h3{line-height:1.2;margin:0}
   <button data-go="ca"><i>☰</i>Current Affairs</button>
   <button data-go="vid"><i>▶</i>Videos</button>
 </nav>
+<div class="livebar" id="livebar"><button id="livego"><i></i><span id="livetxt">ಈಗ ನೇರ ತರಗತಿ ನಡೆಯುತ್ತಿದೆ – ಇಲ್ಲಿ ಒತ್ತಿ ಸೇರಿ</span></button></div>
 </header>
 
 <style>
@@ -514,6 +520,19 @@ function drawCA(){
 }
 
 $('dn').addEventListener('toggle',()=>{const f=$('dnf');if($('dn').open&&!f.src)f.src='https://drive.google.com/embeddedfolderview?id=1Roj65hmhVKilLCWPGvCtmzqgyjF8f0Cq#list'});
+/* ---------- live banner ---------- */
+let LIVE={yt:false,quiz:false};
+function liveDraw(){const on=(LIVE.yt||LIVE.quiz)&&$('v-vid').classList.contains('hide');$('livebar').classList.toggle('on',on);
+  $('livetxt').textContent=LIVE.yt?'ಈಗ ನೇರ ತರಗತಿ ನಡೆಯುತ್ತಿದೆ – ಇಲ್ಲಿ ಒತ್ತಿ ಸೇರಿ':'ಲೈವ್ ರಸಪ್ರಶ್ನೆ ನಡೆಯುತ್ತಿದೆ – ಇಲ್ಲಿ ಒತ್ತಿ ಉತ್ತರಿಸಿ'}
+async function liveCheck(){
+  if(!document.hidden){
+    try{const j=await (await fetch('live.json?t='+Date.now(),{cache:'no-store'})).json();LIVE.yt=!!j.live}catch(e){}
+    if(QURL){try{const s=await getJ(QURL+'?a=state');LIVE.quiz=s.status==='open'}catch(e){}}
+    liveDraw()}
+  setTimeout(liveCheck,60000)}
+$('livego').addEventListener('click',()=>{const b=document.querySelector('#bnav button[data-go=vid]');if(b)b.click();liveDraw()});
+document.getElementById('bnav').addEventListener('click',()=>setTimeout(liveDraw,50));
+setTimeout(liveCheck,1500);
 /* ---------- videos ---------- */
 const YT='UChUCLc8gA_HmsMLyrggrB8A';
 function frame(el,src,title){if(el.firstChild)return;const f=document.createElement('iframe');f.src=src;f.title=title;f.loading='lazy';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';el.appendChild(f)}
