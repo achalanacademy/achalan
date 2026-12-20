@@ -21,11 +21,28 @@ table{width:100%;border-collapse:collapse}td{padding:8px 6px;border-bottom:1px s
 td.r{color:var(--gold);font-weight:bold;width:40px}
 .screen td{font-size:28px;padding:12px}.screen h2{font-size:34px;text-align:center}
 .hide{display:none}.mut{color:var(--mut);font-size:15px}.err{color:#ff8a8f}
+#rs{position:fixed;inset:0;z-index:50;background:#0b1630;overflow:auto;padding:28px 4vw;display:none}
+#rs.on{display:block}
+#rs .rhead{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+#rs .rhead img{width:70px;height:70px}
+#rs .rq{font-size:26px;line-height:1.5;color:#fff;flex:1}
+#rs .rans{font-size:24px;color:var(--gold);margin:6px 0 18px}
+#rs .rbig{display:flex;gap:18px;margin-bottom:20px;flex-wrap:wrap}
+#rs .rbig div{flex:1;min-width:220px;border-radius:18px;padding:18px;text-align:center;font-size:24px;background:var(--s1);border:1px solid var(--line)}
+#rs .rbig b{display:block;font-size:64px;font-family:'Times New Roman',serif;line-height:1.1}
+#rs .ok b{color:#3fcf7f}#rs .no b{color:#ff6b6b}#rs .tot b{color:var(--gold)}
+#rs h3{font-size:24px;color:var(--gold);margin:16px 0 10px}
+#rs .chips{display:flex;flex-wrap:wrap;gap:10px}
+#rs .chips span{background:#1f5f3f;border:1px solid #3fcf7f;border-radius:999px;padding:8px 16px;font-size:22px}
+#rs table{width:100%;border-collapse:collapse}#rs td{font-size:24px;padding:8px 10px;border-bottom:1px solid var(--line)}
+#rs td.r{color:var(--gold);width:50px;font-family:'Times New Roman',serif;font-weight:bold}
+#rs .rclose{position:fixed;top:12px;right:14px;opacity:.5}
+#rs .rwait{font-size:30px;text-align:center;margin-top:60px;color:var(--mut)}
 </style></head><body><div class="wrap">
 <h1>🏆 ಅಚಲನ್ ಲೈವ್ ರಸಪ್ರಶ್ನೆ – ನಿಯಂತ್ರಣ ಪುಟ</h1>
 <div class="card" id="login"><h2>PIN ನಮೂದಿಸಿ</h2><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Settings ಹಾಳೆಯ PIN"><button class="main" id="go">ಪ್ರವೇಶಿಸಿ</button><p class="err" id="lerr"></p></div>
 <div id="app" class="hide">
- <div class="card"><div class="row" style="justify-content:space-between"><div class="st" id="st">…</div><div class="row"><button class="main" id="next">ಮುಂದಿನ ಪ್ರಶ್ನೆ ▶</button><button id="close">ಸಮಯ ಮುಗಿಸಿ – ಉತ್ತರ ತೋರಿಸಿ</button><button id="screen">ಲೀಡರ್‌ಬೋರ್ಡ್ ಪರದೆ</button><button class="red" id="new">ಹೊಸ ರಸಪ್ರಶ್ನೆ ಆರಂಭಿಸಿ</button></div></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><div class="st" id="st">…</div><div class="row"><button class="main" id="next">ಮುಂದಿನ ಪ್ರಶ್ನೆ ▶</button><button id="close">ಸಮಯ ಮುಗಿಸಿ – ಉತ್ತರ ತೋರಿಸಿ</button><button id="screen">ಲೀಡರ್‌ಬೋರ್ಡ್ ಪರದೆ</button><button class="main" id="rsbtn">📺 ಫಲಿತಾಂಶ ಪರದೆ (ಲೈವ್‌ಗೆ)</button><button class="red" id="new">ಹೊಸ ರಸಪ್ರಶ್ನೆ ಆರಂಭಿಸಿ</button></div></div>
  <div id="cur" class="mut"></div></div>
  <div class="cols">
   <div class="card"><h2>ಹೊಸ ಪ್ರಶ್ನೆ ಕೇಳಿ</h2>
@@ -39,11 +56,12 @@ td.r{color:var(--gold);font-weight:bold;width:40px}
  </div>
  <p class="err" id="err"></p>
 </div></div>
+<div id="rs"><button class="rclose" id="rsx">✕ ಮುಚ್ಚಿ</button><div id="rsb"></div></div>
 <script>
 const QURL='https://script.google.com/macros/s/AKfycbymFvpjfIX3Tn7DAw0oGu-p1Hy-auz_CSh-e2RbZ6xAh1tLzrh_SdLQqq_bGmm66mwo/exec'; /* Apps Script Web app URL ಇಲ್ಲಿ */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let PIN=sessionStorage.getItem('lqpin')||'',D=null,timer=null,cd=null,AUTO='';
+let PIN=sessionStorage.getItem('lqpin')||'',D=null,timer=null,cd=null,AUTO='',SNAP={},RSI=null;
 const post=o=>fetch(QURL,{method:'POST',body:JSON.stringify(Object.assign({pin:PIN},o))}).then(r=>r.json());
 async function load(){
   try{const r=await post({a:'host'});
@@ -52,7 +70,22 @@ async function load(){
   }catch(e){$('err').textContent='ಸಂಪರ್ಕ ಸಮಸ್ಯೆ: '+e.message}
   clearTimeout(timer);timer=setTimeout(load,4000);
 }
+function snapTake(){const s=D.full||{},b=D.board;if(s.status==='open'&&s.qid&&!SNAP[s.sid+'|'+s.qid]&&b&&b.sid===s.sid){const m={};(b.top||[]).forEach(r=>m[r.pid]=r.c);SNAP[s.sid+'|'+s.qid]=m}}
+function rsDraw(){if(!$('rs').classList.contains('on')||!D)return;const s=D.full||{},b=D.board||{top:[]},top=b.top||[];
+  let h='<div class="rhead"><img src="logo192.png" alt=""><div class="rq">'+(s.qid?'ಪ್ರಶ್ನೆ '+s.n+': '+esc(s.q):'ಅಚಲನ್ ಲೈವ್ ರಸಪ್ರಶ್ನೆ')+'</div></div>';
+  if(!s.qid){h+='<p class="rwait">ರಸಪ್ರಶ್ನೆ ಶೀಘ್ರದಲ್ಲೇ ಆರಂಭ… achalanacademy.com → Videos ತೆರೆದು ಸೇರಿ</p>'}
+  else if(s.status==='open'){const l=Math.max(0,Math.round((s.until-Date.now())/1000));
+    h+='<div class="rbig"><div class="tot"><b>'+D.count+'</b>ಉತ್ತರಿಸಿದವರು</div><div class="tot"><b>'+l+'</b>ಸೆಕೆಂಡ್ ಉಳಿದಿದೆ</div></div><p class="rwait">ಉತ್ತರಿಸಲು: achalanacademy.com → Videos</p>'}
+  else{const m=SNAP[s.sid+'|'+s.qid];const ready=m&&b.sid===s.sid&&b.at&&(!s.closedAt||b.at>=s.closedAt);
+    const ok=m?top.filter(r=>r.c>(m[r.pid]||0)):[];const okN=ok.length,noN=Math.max(0,D.count-okN);
+    h+='<p class="rans">✔ ಸರಿ ಉತ್ತರ: ('+s.ans+') '+esc((s.o||[])[s.ans-1])+'</p>';
+    h+='<div class="rbig"><div class="ok"><b>'+(m?okN:'–')+'</b>ಸರಿ ಉತ್ತರ</div><div class="no"><b>'+(m?noN:'–')+'</b>ತಪ್ಪು ಉತ್ತರ</div><div class="tot"><b>'+D.count+'</b>ಒಟ್ಟು ಉತ್ತರಿಸಿದವರು</div></div>';
+    if(okN)h+='<h3>👏 ಸರಿ ಉತ್ತರ ನೀಡಿದವರು</h3><div class="chips">'+ok.map(r=>'<span>'+esc(r.name)+(r.place?' • '+esc(r.place):'')+'</span>').join('')+'</div>'+(b.total>top.length?'<p class="mut">(ಲೀಡರ್‌ಬೋರ್ಡ್‌ನ ಮೊದಲ '+top.length+' ಜನರಲ್ಲಿ)</p>':'');
+    else if(m)h+='<p class="rwait" style="margin-top:10px">ಈ ಪ್ರಶ್ನೆಗೆ ಯಾರೂ ಸರಿ ಉತ್ತರ ನೀಡಿಲ್ಲ</p>'}
+  if(top.length)h+='<h3>🏆 ಲೀಡರ್‌ಬೋರ್ಡ್ – ಮೊದಲ 10</h3><table>'+top.slice(0,10).map((r,i)=>'<tr><td class="r">'+(i+1)+'</td><td>'+esc(r.name)+' <span class="mut">'+esc(r.place||'')+'</span></td><td>✓ '+r.c+'</td></tr>').join('')+'</table>';
+  $('rsb').innerHTML=h}
 function draw(){
+  snapTake();rsDraw();
   const s=D.full||{};clearInterval(cd);
   const lab={idle:'ಕಾಯುತ್ತಿದೆ',open:'ಪ್ರಶ್ನೆ ತೆರೆದಿದೆ',closed:'ಉತ್ತರ ತೋರಿಸಲಾಗಿದೆ'}[s.status]||s.status;
   $('st').innerHTML=`ರಸಪ್ರಶ್ನೆ: <b>${esc(s.sid)}</b> • ಸ್ಥಿತಿ: <b>${lab}</b> • ಉತ್ತರಿಸಿದವರು: <span class="big">${D.count}</span>`;
@@ -77,6 +110,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     act({a:'ask',q:$('q').value.trim(),o,ans:+$('ans').value,secs:+$('secs').value}).then(()=>{['q','o1','o2','o3','o4'].forEach(i=>$(i).value='')});return}
   if(b.dataset.open)return act({a:'open',qid:b.dataset.open,secs:+$('secs').value});
   if(b.dataset.hide)return act({a:'hide',pid:b.dataset.hide,name:b.dataset.name},`"${b.dataset.name}" ಅವರನ್ನು ಲೀಡರ್‌ಬೋರ್ಡ್‌ನಿಂದ ತೆಗೆಯಬೇಕೇ?`);
+  if(b.id==='rsbtn'){$('rs').classList.add('on');rsDraw();clearInterval(RSI);RSI=setInterval(rsDraw,1000);try{document.documentElement.requestFullscreen()}catch(e){}return}
+  if(b.id==='rsx'){$('rs').classList.remove('on');clearInterval(RSI);try{document.exitFullscreen()}catch(e){}return}
   if(b.id==='screen'){$('lbc').classList.toggle('screen');$('lbc').scrollIntoView();return}
 });
 if(!QURL)$('lerr').textContent='host.html ನಲ್ಲಿ QURL ಇನ್ನೂ ಹಾಕಿಲ್ಲ';else if(PIN)load();
