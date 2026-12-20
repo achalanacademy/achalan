@@ -524,8 +524,8 @@ function vid(){
   vlistLoad();
 }
 let VL=null,VSHOW=24,VCUR='';
-function vplay(id,title,auto){const el=$('vall');el.innerHTML='';frame(el,'https://www.youtube.com/embed/'+id+'?rel=0'+(auto?'&autoplay=1':''),title);VCUR=id;
-  $('vnow').innerHTML='▶ '+esc(title)+' &nbsp;<a href="https://youtu.be/'+id+'" target="_blank" rel="noopener" style="color:var(--gold)">YouTube ನಲ್ಲಿ ತೆರೆಯಿರಿ ↗</a>';
+function vplay(id,title,auto){const el=$('vall');el.innerHTML='';frame(el,'https://www.youtube.com/embed/'+id+'?rel=0',title);VCUR=id;
+  $('vnow').innerHTML=(auto?'<b style="color:var(--gold)">ಪ್ಲೇಯರ್‌ನ ▶ ಒತ್ತಿ ನೋಡಿ:</b> ':'▶ ')+esc(title)+' &nbsp;<a href="https://youtu.be/'+id+'" target="_blank" rel="noopener" style="color:var(--gold)">YouTube ನಲ್ಲಿ ತೆರೆಯಿರಿ ↗</a>';
   document.querySelectorAll('.vitem').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
 async function vlistLoad(){
   if(!VL){try{VL=(await (await fetch('videos.json',{cache:'no-cache'})).json()).videos||[]}catch(e){VL=[]}}
