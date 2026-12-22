@@ -4,11 +4,14 @@ $here = Split-Path $MyInvocation.MyCommand.Path; $out = Join-Path $here 'out'; [
 $slide = "$out\slide.txt"; $log = "$out\log.txt"; Set-Content $slide 0; Set-Content $log '' -NoNewline
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 function Shot($n) { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object Drawing.Bitmap $b.Width, $b.Height
-  [Drawing.Graphics]::FromImage($m).CopyFromScreen(0, 0, 0, 0, $m.Size); $m.Save("$out\$n.png") }
+  [Drawing.Graphics]::FromImage($m).CopyFromScreen(0, 0, 0, 0, $m.Size); $j = New-Object Drawing.Bitmap $m, 768, 576; $j.Save("$out\$n.jpg", 'Jpeg')
+  "IMG $n " + [Convert]::ToBase64String([IO.File]::ReadAllBytes("$out\$n.jpg")) }
 function Go($n, $wait) { Set-Content $slide $n; Start-Sleep -Milliseconds $wait }
 Start-Process python -ArgumentList "`"$here\mock_server.py`" `"$log`"" -NoNewWindow
 Start-Process powershell -ArgumentList "-NoProfile -STA -ExecutionPolicy Bypass -File `"$here\fake_ppt.ps1`" -SlideFile `"$slide`"" -NoNewWindow
 Start-Sleep 6
+$a = [Runtime.InteropServices.Marshal]::GetActiveObject('PowerPoint.Application')
+"fake slide show windows: $($a.SlideShowWindows.Count)"; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($a)
 # same file, pointed at the local server, in a folder whose name needs quoting
 $dir = Join-Path $out "a b's"; [void](New-Item -ItemType Directory -Force $dir)
 $t = [IO.File]::ReadAllText("$here\..\Achalan-PPT-Live.cmd") -replace 'https://script\.google\.com/macros/s/[^'']+', 'http://127.0.0.1:8765/' -replace 'Secs = 60', 'Secs = 20' -replace "SelectedItem = '60'", "SelectedItem = '20'"

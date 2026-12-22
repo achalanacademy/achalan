@@ -23,7 +23,7 @@ using System; using System.IO; using System.Collections; using System.Runtime.In
   public static void Reg(string f, Guid c) { F = f; int h; RegisterActiveObject(new App(), ref c, 0, out h); } }
 '@
 $g = [guid]'91493441-5A91-11CF-8700-00AA0060263B'
-[void](New-Item -Force "HKCU:\Software\Classes\PowerPoint.Application\CLSID" -Value "{$g}")
+[void](New-Item -Force "HKLM:\Software\Classes\PowerPoint.Application\CLSID" -Value "{$g}")
 [App]::Reg($SlideFile, $g)
 Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::Run()   # pump messages so other processes can call in
