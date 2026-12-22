@@ -23,12 +23,19 @@ ConvertTo-SecureString '1234' -AsPlainText -Force | ConvertFrom-SecureString | S
 Start-Process "$dir\t.cmd"
 Start-Sleep 12; Shot '1-confirm'
 [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3; Shot '2-ready'
+Add-Type -Namespace T -Name M -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, IntPtr e);'
+function Click($i) {   # option i on the fake slide: scale 640/960, 20 px bar on top
+  $x = [int]((40 + 460 * ($i % 2) + 210) * 2 / 3); $y = [int]((300 + 100 * [Math]::Floor($i / 2) + 40) * 2 / 3) + 20
+  [void][T.M]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 60; [T.M]::mouse_event(2, 0, 0, 0, 0); [T.M]::mouse_event(4, 0, 0, 0, 0) }
 Go 1 2500                 # title slide: nothing
 Go 2 9000; Shot '3-open'  # Q1: first reply is lost, must not be asked twice
 Go 3 200; Go 4 6000       # Q2 only passed over; Q3 opens and Q1 closes
 Go 2 4000                 # back to Q1: Q3 closes, Q1 is not asked again
-Go 3 24000                # Q2 opens and closes by itself after 20 s
-Go 5 3000; Shot '4-end'
+Go 3 24000                # Q2 opens; its 20 s run out and it stays open
+Shot '4-over'
+Click 0; Start-Sleep 2    # a wrong option does not show the answer
+Click 2; Start-Sleep 3    # the right one does
+Go 5 3000; Shot '5-end'
 $L = @(Get-Content $log -Encoding UTF8 | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json })
 Get-Content $log -Encoding UTF8
 $got = ($L | ForEach-Object { if ($_.a -eq 'ask') { "ask$($_.ans)" } else { $_.a } }) -join ' '
@@ -36,5 +43,5 @@ $got = ($L | ForEach-Object { if ($_.a -eq 'ask') { "ask$($_.ans)" } else { $_.a
 if ($got -ne 'new ask2 close ask4 close ask3 close') { throw 'wrong sequence' }
 if ($L[1].q -ne ([regex]::Unescape('\u0C95\u0CA8\u0CCD\u0CA8\u0CA1') + " Q1:`ni. one`nii. two")) { throw 'wrong question text' }
 if ($L[1].o[1] -ne ([string][char]0x0C86 + " '1'")) { throw 'wrong option text' }
-$gap = $L[6].t - $L[5].t; if ($gap -lt 19 -or $gap -gt 24) { throw "auto close after $gap s" }
+$gap = $L[6].t - $L[5].t; if ($gap -lt 24 -or $gap -gt 28) { throw "answer shown after $gap s" }
 'PASS'

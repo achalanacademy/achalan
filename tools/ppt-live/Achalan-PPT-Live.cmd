@@ -5,11 +5,33 @@ start "" powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hid
 exit /b
 #>
 # Achalan PPT Live: watches the running PowerPoint slide show. When a question slide appears it opens
-# that question in the live quiz (the same requests host.html sends) and closes it when time runs out
-# or the slide changes. A question slide has four shapes named opt_ok_N / opt_no_N (N = 0..3).
+# that question in the live quiz (the same requests host.html sends). When time runs out it beeps; the
+# answer is shown (the question is closed) when the teacher clicks the right option on the slide, presses
+# the button in this window, or moves to another slide. A question slide has four shapes named opt_ok_N / opt_no_N (N = 0..3).
 # Keep this file UTF-8 without BOM and with CRLF line endings: it is both a batch file and PowerShell.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http, System.Windows.Forms, System.Drawing
+Add-Type -Namespace Achalan -Name Win -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential)] public struct P { public int X, Y; }
+[StructLayout(LayoutKind.Sequential)] public struct R { public int L, T, W, H; }
+[DllImport("user32.dll")] static extern short GetAsyncKeyState(int k);
+[DllImport("user32.dll")] static extern bool GetCursorPos(out P p);
+[DllImport("user32.dll")] static extern IntPtr WindowFromPoint(P p);
+[DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint f);
+[DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out R r);
+[DllImport("user32.dll")] static extern bool ScreenToClient(IntPtr h, ref P p);
+static bool down;
+// True once per press of the main mouse button (also a short one that ended between two calls).
+public static bool Pressed(bool swapped) {
+  int s = GetAsyncKeyState(swapped ? 2 : 1); bool d = (s & 0x8000) != 0, hit = !down && (d || (s & 1) != 0); down = d; return hit; }
+// Is the pointer on this part of the slide? x, y, w, h are fractions of the slide; the slide is centred in its window.
+public static bool Over(IntPtr hwnd, double aspect, double x, double y, double w, double h) {
+  P p; R r; if (!GetCursorPos(out p) || GetAncestor(WindowFromPoint(p), 2) != hwnd) return false;
+  if (!GetClientRect(hwnd, out r) || r.W < 1 || r.H < 1 || !ScreenToClient(hwnd, ref p)) return false;
+  double sw = Math.Min(r.W, r.H * aspect), sh = sw / aspect;
+  double fx = (p.X - (r.W - sw) / 2) / sw, fy = (p.Y - (r.H - sh) / 2) / sh;
+  return fx >= x && fx <= x + w && fy >= y && fy <= y + h; }
+'@
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
 $script:Url = 'https://script.google.com/macros/s/AKfycbymFvpjfIX3Tn7DAw0oGu-p1Hy-auz_CSh-e2RbZ6xAh1tLzrh_SdLQqq_bGmm66mwo/exec'
@@ -22,6 +44,7 @@ $script:S = @{
   Job = $null; RetryAt = [datetime]::MinValue; HostAt = [datetime]::MinValue
   SeenKey = ''; SeenAt = [datetime]::MinValue; CacheKey = ''; CacheQ = $null
   Slide = ''; Msg = ''; Err = ''; Count = 0; NeedPin = $false; Check = $null
+  Hwnd = [IntPtr]::Zero; Reveal = $false; Over = $false; Beep = $true
 }
 
 # ---------- PowerPoint ----------
@@ -33,14 +56,14 @@ function Get-PptApp {
 }
 
 function Read-Question($slide, [string]$key) {
-  $o = @('', '', '', ''); $ans = 0; $found = 0; $q = ''; $label = ''
+  $o = @('', '', '', ''); $ans = 0; $found = 0; $q = ''; $label = ''; $box = $null
   foreach ($sh in $slide.Shapes) {
     $name = [string]$sh.Name
     if ($name -match '^opt_(ok|no)_([0-3])$') {
       $ok = $Matches[1] -eq 'ok'; $i = [int]$Matches[2]
       $o[$i] = (([string]$sh.TextFrame.TextRange.Text) -replace '^\s*\(\d\)\s*', '' -replace '[\r\n\v]+', ' ').Trim()
       $found++
-      if ($ok) { $ans = $i + 1 }
+      if ($ok) { $ans = $i + 1; $box = @($sh.Left, $sh.Top, $sh.Width, $sh.Height) }
     }
     elseif ($name -like 'a_fly_qq_*') { $q = (([string]$sh.TextFrame.TextRange.Text) -replace '\r\n|[\r\v]', "`n").Trim() }
     elseif ($sh.HasTextFrame) {
@@ -51,7 +74,7 @@ function Read-Question($slide, [string]$key) {
   if ($found -ne 4 -or $ans -eq 0) { return $null }
   if (-not $q) { $q = $label }
   if (-not $label) { $label = 'ಪ್ರಶ್ನೆ' }
-  return @{ Key = $key; Label = $label; Q = $q; O = $o; Ans = $ans }
+  return @{ Key = $key; Label = $label; Q = $q; O = $o; Ans = $ans; Box = $box }
 }
 
 # Returns @{Show; Key; Q}. Show is false when no slide show is running.
@@ -64,7 +87,15 @@ function Get-Current {
     $w = $app.SlideShowWindows.Item(1)
     try { $slide = $w.View.Slide } catch { return @{ Show = $true; Key = 'end'; Q = $null } }
     $key = [string]$w.Presentation.Name + '|' + [string]$slide.SlideID
-    if ($script:S.CacheKey -ne $key) { $script:S.CacheQ = Read-Question $slide $key; $script:S.CacheKey = $key }
+    if ($script:S.CacheKey -ne $key) { 
+      $q = Read-Question $slide $key
+      if ($q) {
+        $pw = [double]$w.Presentation.PageSetup.SlideWidth; $ph = [double]$w.Presentation.PageSetup.SlideHeight
+        $q.Aspect = $pw / $ph; $q.Box = @(($q.Box[0] / $pw), ($q.Box[1] / $ph), ($q.Box[2] / $pw), ($q.Box[3] / $ph))
+      }
+      $script:S.CacheQ = $q; $script:S.CacheKey = $key
+    }
+    $script:S.Hwnd = [IntPtr][long]$w.HWND
     return @{ Show = $true; Key = $key; Q = $script:S.CacheQ }
   }
   catch { $none.Why = $_.Exception.Message; return $none }   # often just PowerPoint being busy; the next tick tries again
@@ -81,7 +112,7 @@ function Send-Req([string]$kind, [hashtable]$body, $ctx) {
 
 function Set-Open($q, [datetime]$until) {
   $S = $script:S
-  $S.Asked[$q.Key] = $true; $S.OpenKey = $q.Key; $S.Until = $until
+  $S.Asked[$q.Key] = $true; $S.OpenKey = $q.Key; $S.Until = $until; $S.Reveal = $false; $S.Over = $false
   $S.Msg = $q.Label + ' – ಆಯ್ಕೆಗಳು ತೆರೆದಿವೆ'
 }
 
@@ -106,7 +137,7 @@ function Complete-Job {
   $S.Err = ''
   switch ($job.Kind) {
     'ask' { Set-Open $job.Ctx ([datetime]::Now.AddSeconds($S.Secs)); $S.Count = 0 }
-    'close' { $S.OpenKey = ''; $S.Msg = 'ಸಮಯ ಮುಗಿಯಿತು – ಉತ್ತರ ತೋರಿಸಲಾಗಿದೆ' }
+    'close' { $S.OpenKey = ''; $S.Reveal = $false; $S.Msg = 'ಸರಿ ಉತ್ತರ ತೋರಿಸಲಾಗಿದೆ' }
     'new' { $S.Asked = @{}; $S.OpenKey = ''; $S.Count = 0; $S.On = $true; $S.Msg = 'ಹೊಸ ರಸಪ್ರಶ್ನೆ ಸಿದ್ಧ. ಸ್ಲೈಡ್ ಶೋ ಆರಂಭಿಸಿ.' }
     'host' {
       if ($null -ne $r.count) { $S.Count = [int]$r.count }
@@ -120,17 +151,38 @@ function Complete-Job {
   }
 }
 
+function New-Beep {
+  $rate = 22050; $n = [int]($rate * 0.7); $m = New-Object IO.MemoryStream; $b = New-Object IO.BinaryWriter $m
+  $b.Write([Text.Encoding]::ASCII.GetBytes('RIFF')); $b.Write([int](36 + $n * 2)); $b.Write([Text.Encoding]::ASCII.GetBytes('WAVEfmt '))
+  $b.Write([int]16); $b.Write([int16]1); $b.Write([int16]1); $b.Write([int]$rate); $b.Write([int]($rate * 2)); $b.Write([int16]2); $b.Write([int16]16)
+  $b.Write([Text.Encoding]::ASCII.GetBytes('data')); $b.Write([int]($n * 2))
+  for ($i = 0; $i -lt $n; $i++) { $b.Write([int16](12000 * [Math]::Min(1, [Math]::Min($i, $n - $i) / 400) * [Math]::Sin(2 * [Math]::PI * 880 * $i / $rate))) }
+  $m.Position = 0; $p = New-Object Media.SoundPlayer $m; $p.Load(); return $p
+}
+
+# Called often: did the teacher click the right option of the open question on the slide?
+function Watch-Click {
+  $S = $script:S; $q = $S.CacheQ
+  if (-not [Achalan.Win]::Pressed([Windows.Forms.SystemInformation]::MouseButtonsSwapped)) { return }
+  if (-not $S.OpenKey -or -not $q -or $q.Key -ne $S.OpenKey) { return }
+  if ([Achalan.Win]::Over($S.Hwnd, $q.Aspect, $q.Box[0], $q.Box[1], $q.Box[2], $q.Box[3])) { $S.Reveal = $true }
+}
+
 function Step-Quiz {
   $S = $script:S; $now = [datetime]::Now
   Complete-Job
   $c = Get-Current
   if ($c.Key -ne $S.SeenKey) { $S.SeenKey = $c.Key; $S.SeenAt = $now }
   $S.Slide = if ($c.Why) { 'PowerPoint: ' + $c.Why } elseif (-not $c.Show) { 'ಸ್ಲೈಡ್ ಶೋ ಇನ್ನೂ ಆರಂಭವಾಗಿಲ್ಲ' } elseif ($c.Q) { 'ಸ್ಲೈಡ್: ' + $c.Q.Label } else { 'ಸ್ಲೈಡ್: ಪ್ರಶ್ನೆ ಇಲ್ಲದ ಸ್ಲೈಡ್' }
+  if ($S.OpenKey -and -not $S.Over -and $now -ge $S.Until) {
+    $S.Over = $true; $S.Msg = 'ಸಮಯ ಮುಗಿದಿದೆ. ಉತ್ತರ ತೋರಿಸಲು ಸ್ಲೈಡ್‌ನಲ್ಲಿ ಸರಿ ಉತ್ತರ ಕ್ಲಿಕ್ ಮಾಡಿ'
+    if ($S.Beep) { try { $script:Beeper.Play() } catch { } }
+  }
   if ($S.Job -or -not $S.On -or $now -lt $S.RetryAt) { return }
   if ($S.Check) { Send-Req 'host' @{ a = 'host' } $null; return }
   $steady = ($now - $S.SeenAt).TotalMilliseconds -ge 700      # do not open slides that are only passed over
   if ($S.OpenKey) {
-    if ($now -ge $S.Until -or ($steady -and $c.Show -and $c.Key -ne $S.OpenKey)) { Send-Req 'close' @{ a = 'close' } $null; return }
+    if ($S.Reveal -or ($steady -and $c.Show -and $c.Key -ne $S.OpenKey)) { Send-Req 'close' @{ a = 'close' } $null; return }
   }
   elseif ($steady -and $c.Q -and -not $S.Asked.ContainsKey($c.Key)) {
     $S.Msg = $c.Q.Label + ' ತೆರೆಯುತ್ತಿದೆ…'
@@ -176,8 +228,10 @@ function New-Ui {
   & $add 'SecL' 'Label' 'ಸಮಯ (ಸೆಕೆಂಡ್)' 16 236 170 30
   & $add 'Secs' 'ComboBox' '' 190 234 70 32
   $ui.Secs.DropDownStyle = 'DropDownList'; [void]$ui.Secs.Items.AddRange(@('20', '30', '45', '60')); $ui.Secs.SelectedItem = '60'
+  & $add 'Beep' 'CheckBox' 'ಸಮಯ ಮುಗಿದಾಗ ಬೀಪ್' 290 232 214 34
+  $ui.Beep.Checked = $true
   & $add 'New' 'Button' 'ಹೊಸ ರಸಪ್ರಶ್ನೆ' 16 278 240 40
-  & $add 'Stop' 'Button' 'ಈಗಲೇ ಉತ್ತರ ತೋರಿಸಿ' 264 278 240 40
+  & $add 'Stop' 'Button' 'ಉತ್ತರ ತೋರಿಸಿ' 264 278 240 40
   return $ui
 }
 
@@ -207,7 +261,10 @@ function Start-App {
   $ui.Pin.Add_KeyDown({ if ($_.KeyCode -eq 'Enter') { $_.SuppressKeyPress = $true; $ui.Go.PerformClick() } })
   $ui.Secs.Add_SelectedIndexChanged({ $S.Secs = [int]$ui.Secs.SelectedItem })
   $ui.New.Add_Click({ if (-not $S.Job -and (& $ask)) { Send-Req 'new' @{ a = 'new' } $null } })
-  $ui.Stop.Add_Click({ $S.Until = [datetime]::Now })
+  $ui.Beep.Add_CheckedChanged({ $S.Beep = $ui.Beep.Checked })
+  $ui.Stop.Add_Click({ $S.Reveal = $true })
+  $script:Beeper = New-Beep
+  $m = New-Object Windows.Forms.Timer; $m.Interval = 40; $m.Add_Tick({ Watch-Click })
   $t = New-Object Windows.Forms.Timer; $t.Interval = 300
   $t.Add_Tick({
     $t.Stop()
@@ -230,7 +287,7 @@ function Start-App {
       try { $t.Stop(); Send-Req 'close' @{ a = 'close' } $null; [void]$S.Job.Task.Wait(8000) } catch { }
     }
   })
-  Update-Ui $ui; $t.Start()
+  Update-Ui $ui; $t.Start(); $m.Start()
   if ($ui.Pin.Text) { $ui.Form.Add_Shown({ $ui.Go.PerformClick() }) }
   [void]$ui.Form.ShowDialog()
 }
