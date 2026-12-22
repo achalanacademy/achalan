@@ -42,7 +42,7 @@ td.r{color:var(--gold);font-weight:bold;width:40px}
 <h1>🏆 ಅಚಲನ್ ಲೈವ್ ರಸಪ್ರಶ್ನೆ – ನಿಯಂತ್ರಣ ಪುಟ</h1>
 <div class="card" id="login"><h2>PIN ನಮೂದಿಸಿ</h2><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Settings ಹಾಳೆಯ PIN"><button class="main" id="go">ಪ್ರವೇಶಿಸಿ</button><p class="err" id="lerr"></p></div>
 <div id="app" class="hide">
- <div class="card"><div class="row" style="justify-content:space-between"><div class="st" id="st">…</div><div class="row"><button class="main" id="next">ಮುಂದಿನ ಪ್ರಶ್ನೆ ▶</button><button id="close">ಸಮಯ ಮುಗಿಸಿ – ಉತ್ತರ ತೋರಿಸಿ</button><button id="screen">ಲೀಡರ್‌ಬೋರ್ಡ್ ಪರದೆ</button><button class="main" id="rsbtn">📺 ಫಲಿತಾಂಶ ಪರದೆ (ಲೈವ್‌ಗೆ)</button><button class="red" id="new">ಹೊಸ ರಸಪ್ರಶ್ನೆ ಆರಂಭಿಸಿ</button></div></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><div class="st" id="st">…</div><div class="row"><button class="main" id="next">ಮುಂದಿನ ಪ್ರಶ್ನೆ ▶</button><button id="close">ಸಮಯ ಮುಗಿಸಿ – ಉತ್ತರ ತೋರಿಸಿ</button><button id="screen">ಲೀಡರ್‌ಬೋರ್ಡ್ ಪರದೆ</button><button class="main" id="rsbtn">📺 ಫಲಿತಾಂಶ ಪರದೆ (ಲೈವ್‌ಗೆ)</button><button id="end">🌟 ತರಗತಿ ಮುಗಿಸಿ – ಪಟ್ಟ ನೀಡಿ</button><button class="red" id="new">ಹೊಸ ರಸಪ್ರಶ್ನೆ ಆರಂಭಿಸಿ</button></div></div>
  <div id="cur" class="mut"></div></div>
  <div class="cols">
   <div class="card"><h2>ಹೊಸ ಪ್ರಶ್ನೆ ಕೇಳಿ</h2>
@@ -104,6 +104,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     const i=Q.findIndex(q=>q.id===s.qid),nx=Q[i+1]||(i<0?Q[0]:null);if(!nx){$('err').textContent='ಎಲ್ಲಾ ಪ್ರಶ್ನೆಗಳು ಮುಗಿದಿವೆ';return}
     const go=()=>act({a:'open',qid:nx.id,secs:+$('secs').value});
     if(s.status==='open'){post({a:'close'}).then(go,go)}else go();return}
+  if(b.id==='end')return act({a:'end'},'ತರಗತಿ ಮುಗಿಸಬೇಕೇ? ಅರ್ಹ ವಿದ್ಯಾರ್ಥಿಗಳ ಫೋನ್‌ನಲ್ಲಿ "ಕನ್ಸಿಸ್ಟೆಂಟ್ ಸ್ಟಾರ್" ಪಟ್ಟ ಕಾಣುತ್ತದೆ.');
   if(b.id==='new')return act({a:'new'},'ಹೊಸ ರಸಪ್ರಶ್ನೆ ಆರಂಭಿಸಬೇಕೇ? ಲೀಡರ್‌ಬೋರ್ಡ್ ಶೂನ್ಯದಿಂದ ಶುರುವಾಗುತ್ತದೆ (ಹಳೆಯ ಉತ್ತರಗಳು Sheet ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ).');
   if(b.id==='ask'){const o=[1,2,3,4].map(i=>$('o'+i).value.trim());if(!$('q').value.trim()||o.some(x=>!x)){$('err').textContent='ಪ್ರಶ್ನೆ ಮತ್ತು ನಾಲ್ಕೂ ಆಯ್ಕೆಗಳನ್ನು ಬರೆಯಿರಿ';return}
     act({a:'ask',q:$('q').value.trim(),o,ans:+$('ans').value,secs:+$('secs').value}).then(()=>{['q','o1','o2','o3','o4'].forEach(i=>$(i).value='')});return}

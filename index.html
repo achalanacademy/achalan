@@ -329,6 +329,16 @@ html.bigon{overflow:hidden}
 @media (orientation:landscape) and (max-height:480px){.livezone.big .lflash h3{margin:0 0 2px;font-size:14px;line-height:1.3}
 .livezone.big .lflash .msg{margin:0 0 3px;padding:2px 8px;font-size:12px;line-height:1.4}
 .livezone.big .lflash li{padding:0 4px;font-size:12px;line-height:17px}}
+.lq .lo .pc{display:block;font-family:'Nudi','Times New Roman',serif;font-size:14px;font-weight:normal;line-height:1.3}
+.lq .lo.poll{background-image:linear-gradient(90deg,rgba(255,255,255,.2) var(--p),transparent var(--p));opacity:1}
+.lq .tag{display:inline-block;border:1px solid var(--gold);border-radius:999px;padding:1px 9px;color:var(--gold);white-space:nowrap}
+.lq .star{margin:10px 0;padding:14px 12px;border:2px solid var(--gold);border-radius:14px;background:#3a3420;text-align:center;font-size:16px;line-height:1.5}
+.lq .star i{display:block;font-style:normal;font-size:40px;line-height:1.2}
+.lq .star b{display:block;color:var(--gold);font-size:24px}
+@media (orientation:landscape) and (max-height:480px){.livezone.big>#lq .star{margin:6px 0;padding:6px 8px;font-size:13px}
+.livezone.big>#lq .star i{display:inline;font-size:20px}.livezone.big>#lq .star b{display:inline;font-size:17px}
+.livezone.big>#lq .star span{display:block}
+.livezone.big>#lq .lo .pc{font-size:12px;white-space:nowrap}.livezone.big>#lq .lo.poll{padding:4px}}
 .live{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:6px}
 </style>
 <main id="v-vid" class="wrap hide">
@@ -686,7 +696,8 @@ async function lqPoll(){
   if(!lqOn())return;
   try{const s=await getJ(QURL+'?a=state');LQ.err='';
     if(s.status==='open'&&!LQ.t0[s.sid+'|'+s.qid])LQ.t0[s.sid+'|'+s.qid]=Date.now();
-    const ch=!LQ.s||LQ.s.qid!==s.qid||LQ.s.status!==s.status||LQ.s.sid!==s.sid;s.end=Date.now()+(s.left||0)*1000;LQ.s=s;
+    const ch=!LQ.s||LQ.s.qid!==s.qid||LQ.s.status!==s.status||LQ.s.sid!==s.sid||!!LQ.s.ended!==!!s.ended||String(LQ.s.poll)!==String(s.poll);s.end=Date.now()+(s.left||0)*1000;LQ.s=s;
+    if(s.status==='closed'&&myAns(s))lqMark(s,myAns(s)===s.ans);
     if(s.status==='closed'&&LQ.lbKey!==s.sid+'|'+s.qid){LQ.lbKey=lqKey(s);if(LQ.t0[lqKey(s)])setTimeout(lqFlash,1500+Math.random()*1000,lqKey(s));else lqBoard()}
     if(ch){lqDraw();if(BIG)$('lq').scrollTop=0}
     if(s.status==='open'&&Date.now()-LQ.lbAt>9000){LQ.lbAt=Date.now();lqBoard()}
@@ -709,6 +720,24 @@ async function lqFlash(k){
   setTimeout(()=>{if(LQ.flash===k){LQ.flash='';if(now())lqDraw()}},LQFLASH);
 }
 const myAns=s=>(store.qa||{})[s.sid+'|'+s.qid];
+/* ---------- titles ----------
+   This phone keeps, for the current class only, which question numbers it answered and whether each was right.
+   Star Achalan: 5 right answers to questions in a row (a missed or wrong question starts the count again).
+   Consistent Star: once the teacher ends the class (s.ended), answered at least 80% of the questions and the last one. */
+const STAR_RUN=5,STAR_PART=.8;
+function lqMark(s,ok){
+  if(!s.qid||!s.n)return;
+  if(!store.lqc||store.lqc.sid!==s.sid)store.lqc={sid:s.sid,a:{},star:0};
+  const c=store.lqc;if(c.a[s.n]===ok)return;
+  c.a[s.n]=ok;
+  if(!c.star){let k=0;while(c.a[s.n-k]===true)k++;if(k>=STAR_RUN)c.star=s.n}
+  save();
+}
+const lqCls=s=>s&&store.lqc&&store.lqc.sid===s.sid?store.lqc:null;
+function lqSteady(s){const c=lqCls(s);return !!(s.ended&&c&&s.n in c.a&&Object.keys(c.a).length>=s.n*STAR_PART)}
+const starBox=(ic,t,p,why)=>`<div class="star"><i>${ic}</i> <b>${t}</b><span>ಅಭಿನಂದನೆಗಳು, ${esc(p.name)}! ${why}</span></div>`;
+/* How many chose each option; the server sends it only after the answer is shown. */
+const lqPollOf=s=>s.status==='closed'&&Array.isArray(s.poll)&&s.poll.reduce((a,b)=>a+b,0)>0?s.poll:null;
 function lqTop(s,p){
   const b=LQ.lb.board,me=LQ.lb.me,mine=myAns(s),ok=mine===s.ans;
   return `<div class="lflash"><h3>🏆 ಪ್ರಶ್ನೆ ${s.n} ನಂತರ ಟಾಪ್ 10</h3>
@@ -728,18 +757,25 @@ function lqDraw(){
     el.innerHTML=h+`<p>ನೇರ ತರಗತಿಯ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ ಲೀಡರ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಸ್ಥಾನ ಪಡೆಯಿರಿ. ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಊರು ಲೀಡರ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಎಲ್ಲರಿಗೂ ಕಾಣುತ್ತದೆ.</p>
       <input id="lq-name" maxlength="24" placeholder="ನಿಮ್ಮ ಹೆಸರು" aria-label="ನಿಮ್ಮ ಹೆಸರು"><input id="lq-place" maxlength="24" placeholder="ಊರು (ಐಚ್ಛಿಕ)" aria-label="ಊರು">
       <button class="btn" id="lq-join">ಸೇರಿ</button>`;return}
-  if(s&&s.status==='closed'&&LQ.flash===lqKey(s)){el.innerHTML=lqTop(s,p);return}
-  h+=`<div class="meta"><span>👤 ${esc(p.name)}${p.place?' • '+esc(p.place):''}</span></div>`;
+  if(s&&s.status==='closed'&&!s.ended&&LQ.flash===lqKey(s)){el.innerHTML=lqTop(s,p);return}
+  const cls=lqCls(s);
+  h+=`<div class="meta"><span>👤 ${esc(p.name)}${p.place?' • '+esc(p.place):''}</span>${cls&&cls.star?'<span class="tag">⭐ ಸ್ಟಾರ್ ಅಚಲನ್</span>':''}</div>`;
   if(LQ.err)h+=`<p class="msg">${LQ.err}</p>`;
   if(!s){el.innerHTML=h+'<p class="msg">ಲೋಡ್ ಆಗುತ್ತಿದೆ…</p>';return}
-  if(s.status==='idle'||!s.qid){h+='<p class="msg">ಮುಂದಿನ ಪ್ರಶ್ನೆಗಾಗಿ ಕಾಯಿರಿ… ನೇರ ತರಗತಿಯಲ್ಲಿ ಪ್ರಶ್ನೆ ಬಂದ ಕೂಡಲೇ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>'}
+  if(s.ended){
+    if(lqSteady(s))h+=starBox('🌟','ಕನ್ಸಿಸ್ಟೆಂಟ್ ಸ್ಟಾರ್',p,`ತರಗತಿಯ ಕೊನೆಯವರೆಗೂ ಇದ್ದು ${s.n} ಪ್ರಶ್ನೆಗಳಲ್ಲಿ ${Object.keys(cls.a).length} ಕ್ಕೆ ಉತ್ತರಿಸಿದ್ದೀರಿ.`);
+    if(cls&&cls.star)h+=starBox('⭐','ಸ್ಟಾರ್ ಅಚಲನ್',p,'ಸತತವಾಗಿ 5 ಸರಿ ಉತ್ತರ ನೀಡಿದ್ದೀರಿ.');
+    h+='<p class="msg">ಇಂದಿನ ತರಗತಿ ಮುಗಿದಿದೆ. ಭಾಗವಹಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ!</p>'}
+  else if(s.status==='idle'||!s.qid){h+='<p class="msg">ಮುಂದಿನ ಪ್ರಶ್ನೆಗಾಗಿ ಕಾಯಿರಿ… ನೇರ ತರಗತಿಯಲ್ಲಿ ಪ್ರಶ್ನೆ ಬಂದ ಕೂಡಲೇ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>'}
   else{
-    const mine=myAns(s),over=lqOver(s);
-    h+=`<div class="meta"><span>ಪ್ರಶ್ನೆ ${s.n}</span>${s.status==='open'?'<span class="tm" id="lq-left"></span>':''}</div><p class="qhint">ಪ್ರಶ್ನೆ ವಿಡಿಯೋದಲ್ಲಿದೆ – ಸರಿಯಾದ ಆಯ್ಕೆಯ ಸಂಖ್ಯೆ ಒತ್ತಿ</p><div class="lgrid">`;
+    const mine=myAns(s),over=lqOver(s),poll=lqPollOf(s),sum=poll?poll.reduce((a,b)=>a+b,0):0;
+    if(cls&&cls.star===s.n&&s.status==='open')h+=starBox('⭐','ಸ್ಟಾರ್ ಅಚಲನ್',p,'ಸತತವಾಗಿ 5 ಸರಿ ಉತ್ತರ!');
+    h+=`<div class="meta"><span>ಪ್ರಶ್ನೆ ${s.n}</span>${s.status==='open'?'<span class="tm" id="lq-left"></span>':''}</div><p class="qhint">${poll?`📊 ಯಾವ ಆಯ್ಕೆಯನ್ನು ಎಷ್ಟು ಜನ ಆರಿಸಿದ್ದಾರೆ (ಒಟ್ಟು ${sum})`:'ಪ್ರಶ್ನೆ ವಿಡಿಯೋದಲ್ಲಿದೆ – ಸರಿಯಾದ ಆಯ್ಕೆಯ ಸಂಖ್ಯೆ ಒತ್ತಿ'}</p><div class="lgrid">`;
     h+=s.o.map((o,i)=>{const k=i+1;let c='lo';
       const qr=LQ.qr[s.sid+'|'+s.qid];
       if(s.status==='closed'){if(k===s.ans)c+=' ok';else if(k===mine)c+=' bad'}else if(k===mine)c+=qr===true?' ok':qr===false?' bad':' pick';
-      return `<button class="${c}" data-lq="${k}" ${s.status!=='open'||over||mine?'disabled':''}>(${k})</button>`}).join('')+'</div>';
+      const pc=poll?Math.round((poll[i]||0)*100/sum):0;
+      return `<button class="${c}${poll?' poll':''}"${poll?` style="--p:${pc}%"`:''} data-lq="${k}" ${s.status!=='open'||over||mine?'disabled':''}>(${k})${poll?`<span class="pc">${pc}% • ${poll[i]||0} ಜನ</span>`:''}</button>`}).join('')+'</div>';
     if(over)h+='<p class="msg"><b>⏰ ಸಮಯ ಮುಗಿದಿದೆ.</b> ಇನ್ನು ಉತ್ತರಿಸಲು ಆಗುವುದಿಲ್ಲ. ಶಿಕ್ಷಕರು ತೋರಿಸಿದಾಗ ಸರಿ ಉತ್ತರ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>';
     if(s.status==='open'){const qr=LQ.qr[s.sid+'|'+s.qid];
       h+=!mine?'':qr===true?`<p class="msg ok">✓ ಸರಿ ಉತ್ತರ! ನಿಮಗೆ 1 ಅಂಕ. ಲೀಡರ್‌ಬೋರ್ಡ್ ನೋಡಿ ↓</p>`
@@ -766,7 +802,7 @@ async function lqAnswer(k){
   try{const r=await fetch(QURL,{method:'POST',body:JSON.stringify({a:'answer',pid:p.pid,name:p.name,place:p.place,qid:s.qid,c:k,ms:Date.now()-(LQ.t0[s.sid+'|'+s.qid]||Date.now())})}).then(r=>r.json());
     if(r.error==='closed'){delete store.qa[s.sid+'|'+s.qid];save();LQ.err='ಸಮಯ ಮುಗಿದಿದ್ದರಿಂದ ಉತ್ತರ ದಾಖಲಾಗಲಿಲ್ಲ.';}
     else if(r.error){delete store.qa[s.sid+'|'+s.qid];save();LQ.err='ಉತ್ತರ ಕಳುಹಿಸಲು ಆಗಲಿಲ್ಲ, ಮತ್ತೆ ಒತ್ತಿ.'}
-    else if(typeof r.correct==='boolean'){LQ.qr[s.sid+'|'+s.qid]=r.correct;setTimeout(lqBoard,300)}
+    else if(typeof r.correct==='boolean'){LQ.qr[s.sid+'|'+s.qid]=r.correct;lqMark(s,r.correct);setTimeout(lqBoard,300)}
   }catch(e){delete store.qa[s.sid+'|'+s.qid];save();LQ.err='ಉತ್ತರ ಕಳುಹಿಸಲು ಆಗಲಿಲ್ಲ, ಮತ್ತೆ ಒತ್ತಿ.'}
   LQ.busy=false;lqDraw();setTimeout(()=>{LQ.err='';},4000);
 }
