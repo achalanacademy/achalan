@@ -1,6 +1,6 @@
 /* The poll as horizontal bars, shared by index.html, host.html and overlay.html.
    All sizes are in em, so a page scales it by setting font-size on .pb.
-   sw.js serves this file from its cache first: change the cache name there whenever this file changes. */
+   Browsers keep this file: when it changes, raise ?v= in the three pages and in sw.js, and the cache name in sw.js. */
 (function(){
 const COL=['#15803d','#1d5fe0','#e8650a','#7e22ce'];
 const st=document.createElement('style');
