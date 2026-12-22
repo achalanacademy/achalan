@@ -244,6 +244,11 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
 .vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vnote{color:var(--mut);font-size:14px;margin:6px 0 0}
 .ytbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 8px;min-height:52px;border-radius:12px;background:var(--red);color:#fff;text-decoration:none;font-size:17px}
+.vidle{display:none;flex-direction:column;gap:6px;align-items:flex-start;background:var(--s2);border:1px dashed var(--line);border-radius:12px;padding:16px;margin:6px 0}
+.vidle span{color:var(--mut);font-size:14px}
+.vidle button{margin-top:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--gold);background:none;color:var(--gold);font:inherit}
+.vidle.on{display:flex}#vlivewrap.off{display:none}
+@media (max-width:720px){#vlivewrap.stick{position:sticky;top:var(--hh,116px);z-index:4;background:var(--bg);padding:6px 0 8px;margin:0 -2px;box-shadow:0 8px 14px rgba(0,0,0,.45)}}
 .lq{background:var(--s1);border:1px solid var(--gold);border-radius:14px;padding:14px;margin:14px 0}
 .lq h3{margin:0 0 8px;color:var(--gold);font-size:19px}
 .lq input{width:100%;box-sizing:border-box;min-height:48px;margin:6px 0;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:#fff;font:inherit;font-size:17px}
@@ -272,9 +277,11 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
     <p class="sub">ಅಚಲನ್ YouTube ಚಾನೆಲ್‌ನ ನೇರ ಮತ್ತು ಹಳೆಯ ತರಗತಿಗಳು. ವೀಕ್ಷಿಸಲು ಇಂಟರ್ನೆಟ್ ಬೇಕು.</p>
     <p class="vnote hide" id="voff">ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಇಲ್ಲ. ಸಂಪರ್ಕ ಬಂದ ನಂತರ ಮತ್ತೆ ತೆರೆಯಿರಿ.</p>
     <h3><span class="live"></span>ನೇರ ತರಗತಿ</h3>
-    <div class="vframe" id="vlive"></div>
-    <p class="vnote">ನೇರ ತರಗತಿ ನಡೆಯುತ್ತಿರುವಾಗ ಮಾತ್ರ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>
+    <div class="livezone">
+    <div class="vlivewrap" id="vlivewrap"><div class="vframe" id="vlive"></div></div>
+    <div class="vidle" id="vidle"><b>ಈಗ ನೇರ ತರಗತಿ ಇಲ್ಲ</b><span>ಲೈವ್ ಆರಂಭವಾದಾಗ ಇಲ್ಲೇ ತಾನಾಗಿಯೇ ಕಾಣುತ್ತದೆ.</span><button id="vlivetry">ಲೈವ್ ಶುರುವಾಗಿದ್ದರೆ ಇಲ್ಲಿ ಒತ್ತಿ ▶</button></div>
     <section class="lq hide" id="lq" aria-live="polite"></section>
+    </div>
     <h3>ಎಲ್ಲಾ ವಿಡಿಯೋಗಳು</h3>
     <div class="vframe" id="vall"></div>
     <p class="vnote" id="vnow"></p>
@@ -520,6 +527,13 @@ function drawCA(){
 }
 
 $('dn').addEventListener('toggle',()=>{const f=$('dnf');if($('dn').open&&!f.src)f.src='https://drive.google.com/embeddedfolderview?id=1Roj65hmhVKilLCWPGvCtmzqgyjF8f0Cq#list'});
+let VLFORCE=false;
+function vliveSet(){const on=VLFORCE||LIVE.yt||LIVE.quiz;$('vidle').classList.toggle('on',!on);$('vlivewrap').classList.toggle('off',!on);
+  if(on&&navigator.onLine)frame($('vlive'),'https://www.youtube.com/embed/live_stream?channel='+YT+'&autoplay=0','ಅಚಲನ್ ನೇರ ತರಗತಿ');
+  $('vlivewrap').classList.toggle('stick',on&&!$('lq').classList.contains('hide'));
+  document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px')}
+$('vlivetry').addEventListener('click',()=>{VLFORCE=true;vliveSet()});
+window.addEventListener('resize',()=>document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px'));
 /* ---------- live banner ---------- */
 let LIVE={yt:false,quiz:false};
 function liveDraw(){const on=(LIVE.yt||LIVE.quiz)&&$('v-vid').classList.contains('hide');$('livebar').classList.toggle('on',on);
@@ -528,8 +542,8 @@ async function liveCheck(){
   if(!document.hidden){
     try{const j=await (await fetch('live.json?t='+Date.now(),{cache:'no-store'})).json();LIVE.yt=!!j.live}catch(e){}
     if(QURL){try{const s=await getJ(QURL+'?a=state');LIVE.quiz=s.status==='open'}catch(e){}}
-    liveDraw()}
-  setTimeout(liveCheck,60000)}
+    liveDraw();if(!$('v-vid').classList.contains('hide'))vliveSet()}
+  setTimeout(liveCheck,30000)}
 $('livego').addEventListener('click',()=>{const b=document.querySelector('#bnav button[data-go=vid]');if(b)b.click();liveDraw()});
 document.getElementById('bnav').addEventListener('click',()=>setTimeout(liveDraw,50));
 setTimeout(liveCheck,1500);
@@ -539,7 +553,7 @@ function frame(el,src,title){if(el.firstChild)return;const f=document.createElem
 function vid(){
   show('vid','vid');lqStart();history.replaceState(null,'','#videos');
   const off=!navigator.onLine;$('voff').classList.toggle('hide',!off);if(off)return;
-  frame($('vlive'),'https://www.youtube.com/embed/live_stream?channel='+YT,'ಅಚಲನ್ ನೇರ ತರಗತಿ');
+  vliveSet();
   vlistLoad();
 }
 let VL=null,VSHOW=24,VCUR='';
@@ -582,6 +596,7 @@ async function lqPoll(){
     const ch=!LQ.s||LQ.s.qid!==s.qid||LQ.s.status!==s.status||LQ.s.sid!==s.sid;LQ.s=s;
     if(s.status==='closed'&&LQ.lbKey!==s.sid+'|'+s.qid){LQ.lbKey=s.sid+'|'+s.qid;lqBoard()}
     if(ch)lqDraw();
+    if(s.status==='open'&&!LIVE.quiz){LIVE.quiz=true;vliveSet()}
   }catch(e){LQ.err='ಸಂಪರ್ಕ ಸಿಗುತ್ತಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ…';lqDraw()}
   lqSchedule();
 }
