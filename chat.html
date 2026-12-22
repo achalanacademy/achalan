@@ -1,0 +1,74 @@
+<!doctype html><html lang="kn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>ಅಚಲನ್ – ಲೈವ್ ಚಾಟ್ (ಶಿಕ್ಷಕರಿಗೆ)</title><link rel="stylesheet" href="fonts.css">
+<style>
+:root{--bg:#0b1630;--s1:#13224a;--s2:#1a2c5c;--line:#2c4078;--gold:#e6b84f;--red:#e0353d;--mut:#aab6d6}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;background:var(--bg);color:#fff;font-family:'Nudi','Times New Roman';font-size:18px}
+.wrap{max-width:760px;height:100%;margin:0 auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+h1{color:var(--gold);font-size:21px;margin:0}
+.hide{display:none!important}.mut{color:var(--mut);font-size:15px;margin:0}.err{color:#ff8a8f;margin:0;font-size:15px}
+input{width:100%;min-height:48px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:#fff;font:inherit}
+button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:#fff;font:inherit;font-size:16px;cursor:pointer}
+button.main{background:var(--gold);color:#0b1630;border:0;font-weight:bold}
+button[aria-pressed=true]{border:2px solid var(--gold);color:var(--gold);font-weight:bold}
+.row{display:flex;gap:8px;align-items:center}.row>button{flex:1}.row.say>button{flex:none}
+#app{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+#log{flex:1;min-height:0;overflow:auto;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:6px 10px;overflow-wrap:anywhere}
+.m{padding:9px 0;border-bottom:1px solid var(--line);line-height:1.45}
+.m b{color:var(--gold)}.m small{color:var(--mut)}.m .x{font-size:21px}
+.m.t{background:#3a3420;margin:0 -10px;padding:9px 10px}
+.m .do{display:flex;gap:6px;margin-top:5px}
+.m .do button{min-height:36px;padding:0 10px;font-size:14px;color:var(--mut)}
+details button{margin:6px 6px 0 0}
+</style></head><body><div class="wrap">
+<h1>💬 ಲೈವ್ ಚಾಟ್ – ಶಿಕ್ಷಕರ ಪುಟ</h1>
+<form id="login"><p class="mut">Settings ಹಾಳೆಯ PIN ನಮೂದಿಸಿ</p><input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN"><p><button class="main">ಪ್ರವೇಶಿಸಿ</button></p></form>
+<div id="app" class="hide">
+  <div class="row"><button id="on"></button></div>
+  <div class="row"><button id="m-t">ನನಗೆ ಮಾತ್ರ ಕಾಣಲಿ</button><button id="m-all">ಎಲ್ಲರಿಗೂ ಕಾಣಲಿ</button></div>
+  <p class="mut" id="st"></p>
+  <div id="log" role="log"></div>
+  <details id="bd" class="hide"><summary class="mut" id="bs"></summary><div id="bl"></div></details>
+  <form class="row say" id="say"><input id="x" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಬರೆಯಿರಿ…" aria-label="ಸಂದೇಶ"><button class="main">ಕಳುಹಿಸಿ</button></form>
+</div>
+<p class="err" id="err" role="alert"></p>
+</div>
+<script>
+/* The teacher's side of the live chat in index.html. Works beside host.html or Achalan-PPT-Live, also on a phone. */
+const QURL='https://script.google.com/macros/s/AKfycbymFvpjfIX3Tn7DAw0oGu-p1Hy-auz_CSh-e2RbZ6xAh1tLzrh_SdLQqq_bGmm66mwo/exec';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let PIN=sessionStorage.getItem('lqpin')||'',D=null,timer=null,html='',turn=0;
+const ERR={pin:'PIN ತಪ್ಪು',off:'ಚಾಟ್ ಮುಚ್ಚಿದೆ. ಮೊದಲು ಆರಂಭಿಸಿ.',unknown:'Google ನಲ್ಲಿರುವ ಸ್ಕ್ರಿಪ್ಟ್ ಇನ್ನೂ ಹಳೆಯದು; ಚಾಟ್ ಇಲ್ಲ.'};
+async function send(o){
+  const my=++turn;clearTimeout(timer);let ok=false;
+  try{const r=await fetch(QURL,{method:'POST',body:JSON.stringify({pin:PIN,...o})}).then(r=>r.json());
+    if(r.error){$('err').textContent=ERR[r.error]||'ದೋಷ: '+r.error;
+      if(r.error==='pin'){PIN='';sessionStorage.removeItem('lqpin');$('app').classList.add('hide');$('login').classList.remove('hide');return false}}
+    else{ok=true;if(my===turn){D=r;sessionStorage.setItem('lqpin',PIN);$('err').textContent='';$('login').classList.add('hide');$('app').classList.remove('hide');draw()}}
+  }catch(e){$('err').textContent='ಸಂಪರ್ಕ ಸಮಸ್ಯೆ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ…'}
+  if(my===turn)timer=setTimeout(()=>send({a:'chat-read'}),4000);
+  return ok}
+function draw(){
+  $('on').textContent=D.on?'ಚಾಟ್ ನಿಲ್ಲಿಸಿ':'▶ ಚಾಟ್ ಆರಂಭಿಸಿ';$('on').className=D.on?'':'main';
+  $('m-t').setAttribute('aria-pressed',D.mode==='t');$('m-all').setAttribute('aria-pressed',D.mode==='all');
+  $('st').textContent=!D.on?'ಚಾಟ್ ಮುಚ್ಚಿದೆ. ತರಗತಿ ಆರಂಭಿಸಿದಾಗ ತಾನಾಗಿಯೇ ತೆರೆಯುತ್ತದೆ.':D.open?'ಪ್ರಶ್ನೆ ನಡೆಯುತ್ತಿದೆ: ವಿದ್ಯಾರ್ಥಿಗಳು ಈಗ ಬರೆಯಲು ಆಗುವುದಿಲ್ಲ.'
+    :D.mode==='t'?'ವಿದ್ಯಾರ್ಥಿಗಳ ಸಂದೇಶ ನಿಮಗೆ ಮಾತ್ರ, ನಿಮ್ಮ ಸಂದೇಶ ಎಲ್ಲರಿಗೂ ಕಾಣುತ್ತದೆ.':'ಎಲ್ಲಾ ಸಂದೇಶಗಳು ಎಲ್ಲರಿಗೂ ಕಾಣುತ್ತವೆ.';
+  const h=D.m.length?D.m.map(k=>`<div class="m${k.t?' t':''}"><b>${k.t?'ನೀವು':esc(k.n)}</b> <small>${esc(k.p)} ${new Date(k.id).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</small><div class="x">${esc(k.x)}</div>
+    <div class="do">${k.t?'':`<button data-re="${esc(k.n)}">ಉತ್ತರಿಸಿ</button>`}<button data-del="${k.id}">ಅಳಿಸಿ</button>${k.t?'':`<button data-block="${esc(k.pid)}" data-n="${esc(k.n)}">ತಡೆಯಿರಿ</button>`}</div></div>`).join(''):'<p class="mut">ಇನ್ನೂ ಸಂದೇಶಗಳಿಲ್ಲ.</p>';
+  if(h!==html){const l=$('log'),end=l.scrollHeight-l.scrollTop-l.clientHeight<80;html=h;l.innerHTML=h;if(end)l.scrollTop=1e7}
+  $('bd').classList.toggle('hide',!D.b.length);$('bs').textContent='ತಡೆದವರು: '+D.b.length;
+  $('bl').innerHTML=D.b.map(b=>`<button data-un="${esc(b.pid)}">${esc(b.n)} – ಮತ್ತೆ ಅವಕಾಶ ನೀಡಿ</button>`).join('');
+}
+$('login').addEventListener('submit',e=>{e.preventDefault();PIN=$('pin').value.trim();$('err').textContent='';send({a:'chat-read'})});
+$('say').addEventListener('submit',async e=>{e.preventDefault();const x=$('x').value.trim();if(!x)return;$('x').value='';if(!await send({a:'chat-say',x})&&!$('x').value)$('x').value=x;else $('log').scrollTop=1e7});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='on')send({a:'chat-set',on:!D.on});
+  if(b.id==='m-t')send({a:'chat-set',mode:'t'});
+  if(b.id==='m-all')send({a:'chat-set',mode:'all'});
+  if(d.re){$('x').value=d.re+': ';$('x').focus()}
+  if(d.del)send({a:'chat-del',id:+d.del});
+  if(d.block&&confirm(`"${d.n}" ಅವರ ಸಂದೇಶಗಳನ್ನು ಅಳಿಸಿ, ಮುಂದೆ ಬರೆಯದಂತೆ ತಡೆಯಬೇಕೇ?`))send({a:'chat-block',pid:d.block});
+  if(d.un)send({a:'chat-unblock',pid:d.un})});
+if(PIN)send({a:'chat-read'});
+</script></body></html>
