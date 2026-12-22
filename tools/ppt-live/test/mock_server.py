@@ -13,6 +13,7 @@ def act(b):
     if a == 'ask':
         assert len(b['o']) == 4 and all(b['o']) and b['ans'] in (1, 2, 3, 4)
         S.update(n=S['n'] + 1, status='open', q=b['q'], qid='x%d' % (S['n'] + 1), until=int((time.time() + b['secs']) * 1000))
+    if a == 'end': S.update(status='closed', ended=True)
     if a == 'close': S['status'] = 'closed'
     return {'ok': 1, 'full': dict(S), 'count': 3, 'questions': [], 'board': None}
 

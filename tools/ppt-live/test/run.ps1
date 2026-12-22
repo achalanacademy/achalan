@@ -37,11 +37,23 @@ Shot '4-over'
 Click 0; Start-Sleep 2    # a wrong option does not show the answer
 Click 2; Start-Sleep 3    # the right one does
 Go 5 3000; Shot '5-end'
+# the end-of-class button (its text has the word for "class") asks once, then sends 'end'
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+Add-Type -Namespace T -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);'
+$cond = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::ControlTypeProperty), ([Windows.Automation.ControlType]::Button)
+$word = [regex]::Unescape('\u0CA4\u0CB0\u0C97\u0CA4\u0CBF')
+$btn = $null
+foreach ($w in [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', [Windows.Automation.Condition]::TrueCondition)) {
+  if (-not $w.Current.Name.StartsWith([regex]::Unescape('\u0C85\u0C9A\u0CB2\u0CA8\u0CCD'))) { continue }
+  foreach ($b in $w.FindAll('Descendants', $cond)) { if ($b.Current.Name.Contains($word)) { $btn = $b } } }
+if (-not $btn) { throw 'no end button' }
+[void][T.W]::PostMessage([IntPtr]$btn.Current.NativeWindowHandle, 0xF5, [IntPtr]::Zero, [IntPtr]::Zero); Start-Sleep 2; Shot '6-ask-end'
+[Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3; Shot '7-ended'
 $L = @(Get-Content $log -Encoding UTF8 | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json })
 Get-Content $log -Encoding UTF8
 $got = ($L | ForEach-Object { if ($_.a -eq 'ask') { "ask$($_.ans)" } else { $_.a } }) -join ' '
 "got: $got"
-if ($got -ne 'new ask2 close ask4 close ask3 close') { throw 'wrong sequence' }
+if ($got -ne 'new ask2 close ask4 close ask3 close end') { throw 'wrong sequence' }
 if ($L[1].q -ne ([regex]::Unescape('\u0C95\u0CA8\u0CCD\u0CA8\u0CA1') + " Q1:`ni. one`nii. two")) { throw 'wrong question text' }
 if ($L[1].o[1] -ne ([string][char]0x0C86 + " '1'")) { throw 'wrong option text' }
 $gap = $L[6].t - $L[5].t; if ($gap -lt 24 -or $gap -gt 28) { throw "answer shown after $gap s" }
