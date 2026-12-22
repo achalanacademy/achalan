@@ -266,6 +266,29 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
 .livezone>#vlivewrap,.livezone>#vidle{grid-column:1;grid-row:1}
 .livezone>#lq{grid-column:2;grid-row:1;margin:6px 0;max-height:calc(100vh - var(--hh,116px) - 24px);overflow:auto;position:sticky;top:calc(var(--hh,116px) + 12px)}}
 @media (max-width:720px){#vlivewrap.stick{position:sticky;top:var(--hh,116px);z-index:4;background:var(--bg);padding:6px 0 8px;margin:0 -2px;box-shadow:0 8px 14px rgba(0,0,0,.45)}}
+.vbar{margin:8px 0 0}
+.vbar button{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--gold);background:var(--s2);color:var(--gold);font:inherit;font-size:16px;cursor:pointer}
+/* ದೊಡ್ಡ ಪರದೆ: ವಿಡಿಯೋ ಮತ್ತು ರಸಪ್ರಶ್ನೆ ಅಕ್ಕಪಕ್ಕ (ಅಡ್ಡ) ಅಥವಾ ಮೇಲೆ-ಕೆಳಗೆ (ಲಂಬ); ಪ್ಲೇಯರ್ ಮೇಲೆ ಏನೂ ಬರುವುದಿಲ್ಲ */
+html.bigon{overflow:hidden}
+.livezone.big{position:fixed;inset:0;z-index:50;display:grid;gap:8px;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);align-items:start;box-sizing:border-box;width:100%;height:100vh;height:100dvh;background:var(--bg);overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.livezone.big>#vlivewrap{display:contents}
+.livezone.big .vframe{grid-area:1/1;border:0;border-radius:0;width:min(100%,calc(55vh*16/9));justify-self:center}
+.livezone.big .vbar{grid-area:2/1;margin:0 8px}
+.livezone.big .vbar button{min-height:44px;font-size:15px}
+.livezone.big>#lq{grid-area:3/1;position:static;margin:0 8px 8px;max-height:calc(100% - 8px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
+@media (orientation:landscape){
+.livezone.big{grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(220px,27vw,400px)}
+.livezone.big .vframe{grid-area:1/1/3/2;align-self:center;width:min(100%,calc(100vh*16/9))}
+.livezone.big .vbar{grid-area:1/2;margin:8px 8px 0 0}
+.livezone.big>#lq{grid-area:2/2;margin:0 8px 8px 0}}
+@media (orientation:landscape) and (max-height:480px){.livezone.big>#lq{padding:8px 10px}
+.livezone.big>#lq>h3:first-child{display:none}
+.livezone.big>#lq .meta .btn2{min-height:34px;padding:0 8px;font-size:12px}
+.livezone.big>#lq .qhint{margin:2px 0;font-size:13px;line-height:1.35}
+.livezone.big>#lq .lgrid{gap:8px;margin:6px 0}
+.livezone.big>#lq .lgrid .lo{min-height:58px}
+.livezone.big>#lq .msg{margin-top:6px;padding:8px 10px;font-size:15px}}
 .lq{background:var(--s1);border:1px solid var(--gold);border-radius:14px;padding:14px;margin:14px 0}
 .lq h3{margin:0 0 8px;color:var(--gold);font-size:19px}
 .lq input{width:100%;box-sizing:border-box;min-height:48px;margin:6px 0;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:#fff;font:inherit;font-size:17px}
@@ -297,8 +320,8 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
     <p class="sub">ಅಚಲನ್ YouTube ಚಾನೆಲ್‌ನ ನೇರ ಮತ್ತು ಹಳೆಯ ತರಗತಿಗಳು. ವೀಕ್ಷಿಸಲು ಇಂಟರ್ನೆಟ್ ಬೇಕು.</p>
     <p class="vnote hide" id="voff">ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಇಲ್ಲ. ಸಂಪರ್ಕ ಬಂದ ನಂತರ ಮತ್ತೆ ತೆರೆಯಿರಿ.</p>
     <h3><span class="live"></span>ನೇರ ತರಗತಿ</h3>
-    <div class="livezone">
-    <div class="vlivewrap" id="vlivewrap"><div class="vframe" id="vlive"></div></div>
+    <div class="livezone" id="livezone">
+    <div class="vlivewrap" id="vlivewrap"><div class="vframe" id="vlive"></div><div class="vbar"><button id="vbig" aria-pressed="false">⛶ ದೊಡ್ಡ ಪರದೆ (ವಿಡಿಯೋ + ರಸಪ್ರಶ್ನೆ)</button></div></div>
     <div class="vidle" id="vidle"><b>ಈಗ ನೇರ ತರಗತಿ ಇಲ್ಲ</b><span>ಲೈವ್ ಆರಂಭವಾದಾಗ ಇಲ್ಲೇ ತಾನಾಗಿಯೇ ಕಾಣುತ್ತದೆ.</span><button id="vlivetry">ಲೈವ್ ಶುರುವಾಗಿದ್ದರೆ ಇಲ್ಲಿ ಒತ್ತಿ ▶</button></div>
     <section class="lq hide" id="lq" aria-live="polite"></section>
     </div>
@@ -548,12 +571,32 @@ function drawCA(){
 
 $('dn').addEventListener('toggle',()=>{const f=$('dnf');if($('dn').open&&!f.src)f.src='https://drive.google.com/embeddedfolderview?id=1Roj65hmhVKilLCWPGvCtmzqgyjF8f0Cq#list'});
 let VLFORCE=false;
-function vliveSet(){const on=VLFORCE||LIVE.yt||LIVE.quiz;$('vidle').classList.toggle('on',!on);$('vlivewrap').classList.toggle('off',!on);
-  if(on&&navigator.onLine)frame($('vlive'),'https://www.youtube.com/embed/live_stream?channel='+YT+'&autoplay=0','ಅಚಲನ್ ನೇರ ತರಗತಿ');
+function vliveSet(){const on=VLFORCE||LIVE.yt||LIVE.quiz||BIG;$('vidle').classList.toggle('on',!on);$('vlivewrap').classList.toggle('off',!on);
+  if(on&&navigator.onLine)frame($('vlive'),'https://www.youtube.com/embed/live_stream?channel='+YT+'&autoplay=0&fs=0&playsinline=1','ಅಚಲನ್ ನೇರ ತರಗತಿ',true);
   $('vlivewrap').classList.toggle('stick',on&&!$('lq').classList.contains('hide'));
   document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px')}
 $('vlivetry').addEventListener('click',()=>{VLFORCE=true;vliveSet()});
 window.addEventListener('resize',()=>document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px'));
+/* ---------- big screen: live video + quiz together ----------
+   YouTube's own full screen shows only the player, so the live player hides that button (fs=0) and we enlarge
+   #livezone instead. Where the Fullscreen API is missing (iPhone), the .big class alone fills the window. */
+let BIG=false;
+function bigSet(on){
+  if(on===BIG)return;BIG=on;
+  $('livezone').classList.toggle('big',on);document.documentElement.classList.toggle('bigon',on);
+  $('vbig').textContent=on?'✕ ಚಿಕ್ಕದು ಮಾಡಿ':'⛶ ದೊಡ್ಡ ಪರದೆ (ವಿಡಿಯೋ + ರಸಪ್ರಶ್ನೆ)';$('vbig').setAttribute('aria-pressed',on);
+  $('lq').scrollTop=0;vliveSet();
+  if(!on)$('livezone').scrollIntoView({block:'center'});
+}
+async function bigOpen(){
+  bigSet(true);
+  try{await $('livezone').requestFullscreen({navigationUI:'hide'});
+    if(pl()&&matchMedia('(pointer:coarse)').matches)await screen.orientation.lock('landscape')}catch(e){}
+}
+function bigClose(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});bigSet(false)}
+$('vbig').addEventListener('click',()=>BIG?bigClose():bigOpen());
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)bigSet(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&BIG)bigClose()});
 /* ---------- live banner ---------- */
 let LIVE={yt:false,quiz:false};
 function liveDraw(){const on=(LIVE.yt||LIVE.quiz)&&$('v-vid').classList.contains('hide');$('livebar').classList.toggle('on',on);
@@ -569,7 +612,7 @@ document.getElementById('bnav').addEventListener('click',()=>setTimeout(liveDraw
 setTimeout(liveCheck,1500);
 /* ---------- videos ---------- */
 const YT='UChUCLc8gA_HmsMLyrggrB8A';
-function frame(el,src,title){if(el.firstChild)return;const f=document.createElement('iframe');f.src=src;f.title=title;f.loading='lazy';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';el.appendChild(f)}
+function frame(el,src,title,nofs){if(el.firstChild)return;const f=document.createElement('iframe');f.src=src;f.title=title;f.loading='lazy';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=!nofs;f.referrerPolicy='strict-origin-when-cross-origin';el.appendChild(f)}
 function vid(){
   show('vid','vid');lqStart();history.replaceState(null,'','#videos');
   const off=!navigator.onLine;$('voff').classList.toggle('hide',!off);if(off)return;
@@ -615,7 +658,7 @@ async function lqPoll(){
     if(s.status==='open'&&!LQ.t0[s.sid+'|'+s.qid])LQ.t0[s.sid+'|'+s.qid]=Date.now();
     const ch=!LQ.s||LQ.s.qid!==s.qid||LQ.s.status!==s.status||LQ.s.sid!==s.sid;LQ.s=s;
     if(s.status==='closed'&&LQ.lbKey!==s.sid+'|'+s.qid){LQ.lbKey=s.sid+'|'+s.qid;lqBoard()}
-    if(ch)lqDraw();
+    if(ch){lqDraw();if(BIG)$('lq').scrollTop=0}
     if(s.status==='open'&&Date.now()-LQ.lbAt>9000){LQ.lbAt=Date.now();lqBoard()}
     if(s.status==='open'&&!LIVE.quiz){LIVE.quiz=true;vliveSet()}
   }catch(e){LQ.err='ಸಂಪರ್ಕ ಸಿಗುತ್ತಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ…';lqDraw()}
