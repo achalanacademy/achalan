@@ -31,7 +31,7 @@ $g = [guid]'91493441-5A91-11CF-8700-00AA0060263B'
 [void](New-Item -Force "HKLM:\Software\Classes\PowerPoint.Application\CLSID" -Value "{$g}")
 [App]::Reg($SlideFile, $g)
 Add-Type -AssemblyName System.Windows.Forms
-# The show window: 640 x 400 for a 16:9 slide, so there are 20 px bars above and below the slide.
-$f = New-Object Windows.Forms.Form; $f.FormBorderStyle = 'None'; $f.StartPosition = 'Manual'; $f.SetBounds(0, 0, 640, 400); $f.TopMost = $true; $f.BackColor = 'Purple'
+# The show window: 240 x 155 for a 16:9 slide, so there are 10 px bars above and below the slide.
+$f = New-Object Windows.Forms.Form; $f.FormBorderStyle = 'None'; $f.StartPosition = 'Manual'; $f.SetBounds(0, 0, 240, 155); $f.TopMost = $true; $f.BackColor = 'Purple'
 [App]::H = [int]$f.Handle
 [Windows.Forms.Application]::Run($f)

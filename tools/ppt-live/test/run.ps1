@@ -22,10 +22,11 @@ $t = [IO.File]::ReadAllText("$here\..\Achalan-PPT-Live.cmd") -replace 'https://s
 ConvertTo-SecureString '1234' -AsPlainText -Force | ConvertFrom-SecureString | Set-Content "$env:LOCALAPPDATA\AchalanQuiz\pin.txt"
 Start-Process "$dir\t.cmd"
 Start-Sleep 12; Shot '1-confirm'
+[void](New-Object -ComObject WScript.Shell).AppActivate([regex]::Unescape('\u0C85\u0C9A\u0CB2\u0CA8\u0CCD')); Start-Sleep 1
 [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3; Shot '2-ready'
 Add-Type -Namespace T -Name M -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, IntPtr e);'
-function Click($i) {   # option i on the fake slide: scale 640/960, 20 px bar on top
-  $x = [int]((40 + 460 * ($i % 2) + 210) * 2 / 3); $y = [int]((300 + 100 * [Math]::Floor($i / 2) + 40) * 2 / 3) + 20
+function Click($i) {   # option i on the fake slide: scale 240/960, 10 px bar on top
+  $x = [int]((40 + 460 * ($i % 2) + 210) / 4); $y = [int]((300 + 100 * [Math]::Floor($i / 2) + 40) / 4) + 10
   [void][T.M]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 60; [T.M]::mouse_event(2, 0, 0, 0, 0); [T.M]::mouse_event(4, 0, 0, 0, 0) }
 Go 1 2500                 # title slide: nothing
 Go 2 9000; Shot '3-open'  # Q1: first reply is lost, must not be asked twice
