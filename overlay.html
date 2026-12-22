@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ಅಚಲನ್ – ಲೈವ್ ಲೀಡರ್‌ಬೋರ್ಡ್ (OBS)</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* OBS Browser Source overlay: transparent page, one panel on the right like YouTube's chat */
+html,body{margin:0;background:transparent;color:#f2f4fa;font-family:'NudiUni01e','Times New Roman',serif;overflow:hidden}
+body.solid{background:#0b1630}
+#p{position:absolute;top:16px;right:16px;bottom:16px;width:calc(100% - 32px);max-width:440px;display:flex;flex-direction:column;gap:10px;
+  background:rgba(11,22,48,.92);border:2px solid #e8b84a;border-radius:18px;padding:14px 16px;box-sizing:border-box}
+.h{display:flex;align-items:center;gap:10px;font-size:22px;color:#e8b84a;font-weight:bold}
+.h img{width:44px;height:44px}
+.q{background:#16224a;border-radius:12px;padding:10px 12px;font-size:17px;line-height:1.5}
+.q b{color:#e8b84a}
+.big{display:flex;gap:8px}
+.big div{flex:1;text-align:center;background:#16224a;border-radius:12px;padding:6px 4px;font-size:14px;color:#b4beda}
+.big b{display:block;font-size:34px;font-family:'Times New Roman',serif;line-height:1.15}
+.ok b{color:#3fcf7f}.gold b{color:#e8b84a}
+.lbl{font-size:16px;color:#e8b84a;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:96px;overflow:hidden}
+.chips span{background:#1f5f3f;border:1px solid #3fcf7f;border-radius:999px;padding:3px 10px;font-size:15px}
+ol{list-style:none;margin:0;padding:0;flex:1;overflow:hidden}
+li{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid #2c3b70;font-size:19px}
+li .r{width:30px;text-align:center;font-family:'Times New Roman',serif;font-weight:bold;color:#e8b84a}
+li .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li .n small{color:#b4beda;font-size:14px}
+li .s{font-family:'Times New Roman',serif;font-weight:bold}
+li.top1 .r{color:#1a1300;background:#e8b84a;border-radius:50%;height:30px;line-height:30px}
+.join{font-size:15px;text-align:center;color:#b4beda}
+.join b{color:#fff;font-family:'Times New Roman',serif;font-size:18px}
+.empty{color:#b4beda;font-size:16px;padding:8px 0}
+</style>
+</head>
+<body>
+<div id="p">
+  <div class="h"><img src="logo192.png" alt="">ಅಚಲನ್ ಲೈವ್ ಲೀಡರ್‌ಬೋರ್ಡ್</div>
+  <div id="cur"></div>
+  <div class="lbl">ಮೊದಲ 10 ಸ್ಥಾನಗಳು</div>
+  <ol id="lb"><li class="empty">ಇನ್ನೂ ಯಾರೂ ಇಲ್ಲ</li></ol>
+  <div class="join">ಉತ್ತರಿಸಲು: <b>achalanacademy.com</b> → Videos</div>
+</div>
+<script>
+const U='https://script.google.com/macros/s/AKfycbymFvpjfIX3Tn7DAw0oGu-p1Hy-auz_CSh-e2RbZ6xAh1tLzrh_SdLQqq_bGmm66mwo/exec';
+if(/solid/.test(location.search))document.body.classList.add('solid');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=null,B=null,SNAP={},until=0,lbKey='',tick=null;
+const getJ=u=>fetch(u,{cache:'no-store'}).then(r=>r.json());
+async function board(){try{const j=await getJ(U+'?a=lb');B=j.board||null;draw()}catch(e){}}
+async function poll(){
+  try{const s=await getJ(U+'?a=state');const k=s.sid+'|'+s.qid;
+    if(s.status==='open'){until=Date.now()+(s.left||0)*1000;if(!SNAP[k]&&B&&B.sid===s.sid){const m={};(B.top||[]).forEach(r=>m[r.pid]=r.c);SNAP[k]=m}}
+    if(s.status==='open'&&Date.now()-(window._lb||0)>5000){window._lb=Date.now();board()}
+    if(s.status==='closed'&&lbKey!==k){lbKey=k;setTimeout(board,2500);setTimeout(board,7000)}
+    S=s;draw()}catch(e){}
+  setTimeout(poll,3000)}
+function okNow(){const m=S&&SNAP[S.sid+'|'+S.qid];if(!m||!B)return[];return(B.top||[]).filter(r=>r.c>(m[r.pid]||0))}
+function draw(){
+  const top=(B&&S&&B.sid===S.sid?B.top:[])||[];
+  $('lb').innerHTML=top.length?top.slice(0,10).map((r,i)=>`<li class="${i?'':'top1'}"><span class="r">${i+1}</span><span class="n">${esc(r.name)} <small>${esc(r.place||'')}</small></span><span class="s">✓ ${r.c}</span></li>`).join(''):'<li class="empty">ಇನ್ನೂ ಯಾರೂ ಇಲ್ಲ</li>';
+  clearInterval(tick);let h='';
+  if(!S||!S.qid){h='<div class="q">ರಸಪ್ರಶ್ನೆ ಶೀಘ್ರದಲ್ಲೇ ಆರಂಭ… <b>achalanacademy.com</b> → Videos ತೆರೆದು ಹೆಸರು ಹಾಕಿ ಸೇರಿ</div>'}
+  else if(S.status==='open'){h=`<div class="q"><b>ಪ್ರಶ್ನೆ ${S.n}</b> ತೆರೆದಿದೆ – ಈಗಲೇ ಉತ್ತರಿಸಿ!</div><div class="big"><div class="gold"><b id="left">–</b>ಸೆಕೆಂಡ್ ಉಳಿದಿದೆ</div><div class="ok"><b>${okNow().length}</b>ಸರಿ ಉತ್ತರಿಸಿದವರು</div></div>`+(okNow().length?'<div class="chips">'+okNow().map(r=>'<span>'+esc(r.name)+'</span>').join('')+'</div>':'');
+    const t=()=>{const e=$('left');if(e)e.textContent=Math.max(0,Math.round((until-Date.now())/1000))};setTimeout(t,0);tick=setInterval(t,1000)}
+  else if(S.status==='closed'){const m=SNAP[S.sid+'|'+S.qid];const ok=m?top.filter(r=>r.c>(m[r.pid]||0)):[];
+    h=`<div class="q"><b>ಪ್ರಶ್ನೆ ${S.n} – ಸರಿ ಉತ್ತರ:</b> (${S.ans}) ${esc((S.o||[])[S.ans-1])}</div>`;
+    if(m)h+=`<div class="big"><div class="ok"><b>${ok.length}</b>ಸರಿ ಉತ್ತರ</div><div class="gold"><b>${B?B.total:0}</b>ಭಾಗವಹಿಸುವವರು</div></div>`+(ok.length?'<div class="chips">'+ok.map(r=>'<span>'+esc(r.name)+'</span>').join('')+'</div>':'')}
+  else h='<div class="q">ಮುಂದಿನ ಪ್ರಶ್ನೆಗೆ ಸಿದ್ಧರಾಗಿ…</div>';
+  $('cur').innerHTML=h}
+board();poll();setInterval(board,20000);
+</script>
+</body>
+</html>

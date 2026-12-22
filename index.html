@@ -248,6 +248,9 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
 .vidle span{color:var(--mut);font-size:14px}
 .vidle button{margin-top:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--gold);background:none;color:var(--gold);font:inherit}
 .vidle.on{display:flex}#vlivewrap.off{display:none}
+@media (min-width:900px){.livezone{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:14px;align-items:start}
+.livezone>#vlivewrap,.livezone>#vidle{grid-column:1;grid-row:1}
+.livezone>#lq{grid-column:2;grid-row:1;margin:6px 0;max-height:calc(100vh - var(--hh,116px) - 24px);overflow:auto;position:sticky;top:calc(var(--hh,116px) + 12px)}}
 @media (max-width:720px){#vlivewrap.stick{position:sticky;top:var(--hh,116px);z-index:4;background:var(--bg);padding:6px 0 8px;margin:0 -2px;box-shadow:0 8px 14px rgba(0,0,0,.45)}}
 .lq{background:var(--s1);border:1px solid var(--gold);border-radius:14px;padding:14px;margin:14px 0}
 .lq h3{margin:0 0 8px;color:var(--gold);font-size:19px}
@@ -580,7 +583,7 @@ $('vq').addEventListener('input',vdraw);
 
 /* ---------- live quiz + leaderboard ---------- */
 const QURL='https://script.google.com/macros/s/AKfycbymFvpjfIX3Tn7DAw0oGu-p1Hy-auz_CSh-e2RbZ6xAh1tLzrh_SdLQqq_bGmm66mwo/exec'; /* Apps Script Web app URL ಇಲ್ಲಿ */
-let LQ={s:null,t0:{},timer:null,cd:null,lbKey:'',lb:null,busy:false,err:''};
+let LQ={qr:{},lbAt:0,s:null,t0:{},timer:null,cd:null,lbKey:'',lb:null,busy:false,err:''};
 const lqOn=()=>QURL&&!$('v-vid').classList.contains('hide')&&!document.hidden;
 const pl=()=>store.player;
 function lqStart(){
@@ -596,6 +599,7 @@ async function lqPoll(){
     const ch=!LQ.s||LQ.s.qid!==s.qid||LQ.s.status!==s.status||LQ.s.sid!==s.sid;LQ.s=s;
     if(s.status==='closed'&&LQ.lbKey!==s.sid+'|'+s.qid){LQ.lbKey=s.sid+'|'+s.qid;lqBoard()}
     if(ch)lqDraw();
+    if(s.status==='open'&&Date.now()-LQ.lbAt>9000){LQ.lbAt=Date.now();lqBoard()}
     if(s.status==='open'&&!LIVE.quiz){LIVE.quiz=true;vliveSet()}
   }catch(e){LQ.err='ಸಂಪರ್ಕ ಸಿಗುತ್ತಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ…';lqDraw()}
   lqSchedule();
@@ -621,9 +625,13 @@ function lqDraw(){
     const mine=myAns(s);
     h+=`<div class="meta"><span>ಪ್ರಶ್ನೆ ${s.n}</span>${s.status==='open'?'<span class="tm" id="lq-left"></span>':''}</div><div class="qq">${esc(s.q)}</div>`;
     h+=s.o.map((o,i)=>{const k=i+1;let c='lo';
-      if(s.status==='closed'){if(k===s.ans)c+=' ok';else if(k===mine)c+=' bad'}else if(k===mine)c+=' pick';
+      const qr=LQ.qr[s.sid+'|'+s.qid];
+      if(s.status==='closed'){if(k===s.ans)c+=' ok';else if(k===mine)c+=' bad'}else if(k===mine)c+=qr===true?' ok':qr===false?' bad':' pick';
       return `<button class="${c}" data-lq="${k}" ${s.status!=='open'||mine?'disabled':''}>(${k}) ${esc(o)}</button>`}).join('');
-    if(s.status==='open')h+=mine?`<p class="msg">ನಿಮ್ಮ ಉತ್ತರ (${mine}) ದಾಖಲಾಗಿದೆ. ಸಮಯ ಮುಗಿದ ನಂತರ ಫಲಿತಾಂಶ ಕಾಣುತ್ತದೆ.</p>`:'';
+    if(s.status==='open'){const qr=LQ.qr[s.sid+'|'+s.qid];
+      h+=!mine?'':qr===true?`<p class="msg ok">✓ ಸರಿ ಉತ್ತರ! ನಿಮಗೆ 1 ಅಂಕ. ಲೀಡರ್‌ಬೋರ್ಡ್ ನೋಡಿ ↓</p>`
+        :qr===false?`<p class="msg bad">✗ ತಪ್ಪು ಉತ್ತರ. ಸರಿ ಉತ್ತರ ಸಮಯ ಮುಗಿದಾಗ ಕಾಣುತ್ತದೆ.</p>`
+        :`<p class="msg">ನಿಮ್ಮ ಉತ್ತರ (${mine}) ದಾಖಲಾಗುತ್ತಿದೆ…</p>`}
     else{const ok=mine===s.ans;
       h+=!mine?`<p class="msg">ನೀವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸಿಲ್ಲ. ಸರಿ ಉತ್ತರ: (${s.ans}) ${esc(s.o[s.ans-1])}</p>`
         :ok?`<p class="msg ok">✓ ಅಭಿನಂದನೆ! ನಿಮ್ಮ ಉತ್ತರ (${mine}) ಸರಿ.</p>`
@@ -631,7 +639,7 @@ function lqDraw(){
   }
   const b=LQ.lb&&LQ.lb.board;
   if(b&&b.top&&b.top.length&&s&&b.sid===s.sid){
-    h+=`<h3 style="margin-top:16px">ಲೀಡರ್‌ಬೋರ್ಡ್</h3>`;
+    h+=`<h3 style="margin-top:16px">ಲೈವ್ ಲೀಡರ್‌ಬೋರ್ಡ್</h3>`;
     if(LQ.lb.me)h+=`<p class="msg">ನಿಮ್ಮ ಸ್ಥಾನ: <b>${LQ.lb.me.rank}</b> / ${b.total} • ಸರಿ ${LQ.lb.me.c} • ತಪ್ಪು ${LQ.lb.me.w}</p>`;
     h+='<table class="lb">'+b.top.slice(0,10).map((r,i)=>`<tr class="${r.pid===p.pid?'me':''}"><td>${i+1}</td><td>${esc(r.name)}${r.place?`<br><small>${esc(r.place)}</small>`:''}</td><td>✓ ${r.c}<br><small>${r.t} ಸೆ</small></td></tr>`).join('')+'</table>';
   }
@@ -645,6 +653,7 @@ async function lqAnswer(k){
   try{const r=await fetch(QURL,{method:'POST',body:JSON.stringify({a:'answer',pid:p.pid,name:p.name,place:p.place,qid:s.qid,c:k,ms:Date.now()-(LQ.t0[s.sid+'|'+s.qid]||Date.now())})}).then(r=>r.json());
     if(r.error==='closed'){delete store.qa[s.sid+'|'+s.qid];save();LQ.err='ಸಮಯ ಮುಗಿದಿದ್ದರಿಂದ ಉತ್ತರ ದಾಖಲಾಗಲಿಲ್ಲ.';}
     else if(r.error){delete store.qa[s.sid+'|'+s.qid];save();LQ.err='ಉತ್ತರ ಕಳುಹಿಸಲು ಆಗಲಿಲ್ಲ, ಮತ್ತೆ ಒತ್ತಿ.'}
+    else if(typeof r.correct==='boolean'){LQ.qr[s.sid+'|'+s.qid]=r.correct;setTimeout(lqBoard,300)}
   }catch(e){delete store.qa[s.sid+'|'+s.qid];save();LQ.err='ಉತ್ತರ ಕಳುಹಿಸಲು ಆಗಲಿಲ್ಲ, ಮತ್ತೆ ಒತ್ತಿ.'}
   LQ.busy=false;lqDraw();setTimeout(()=>{LQ.err='';},4000);
 }
