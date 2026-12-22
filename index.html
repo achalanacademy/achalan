@@ -329,18 +329,6 @@ html.bigon{overflow:hidden}
 @media (orientation:landscape) and (max-height:480px){.livezone.big .lflash h3{margin:0 0 2px;font-size:14px;line-height:1.3}
 .livezone.big .lflash .msg{margin:0 0 3px;padding:2px 8px;font-size:12px;line-height:1.4}
 .livezone.big .lflash li{padding:0 4px;font-size:12px;line-height:17px}}
-.lq .pb{margin:8px 0;padding:10px 10px 8px;border-radius:12px;background:#fff8e6;color:#1a1a1a;font-size:16px;line-height:1.3}
-.lq .pb h4{margin:0 0 6px;font-size:17px;text-align:center;color:#7a0c12}
-.lq .pbr{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:0}
-.lq .pbr>b{align-self:center;margin:3px 0;padding:4px 8px;border-radius:9px 0 0 9px;background:#f3e3b0;font-size:15px;white-space:nowrap}
-.lq .pbr>b.ok{background:#14532d;color:#fff}
-.lq .pbr>div{display:flex;align-items:center;gap:5px;padding-right:50px;border-left:2px solid #1a1a1a}
-.lq .pbr i{flex:none;height:24px;width:var(--w);border-radius:0 4px 4px 0;background:var(--c)}
-.lq .pbr em{font-style:normal;font-family:'Times New Roman',serif;font-size:18px;font-weight:bold}
-.lq .pbr .ax{position:relative;display:block;height:20px;padding:0;margin-right:50px;border-left:0;border-top:2px solid #1a1a1a}
-.lq .ax span{position:absolute;top:2px;transform:translateX(-50%);font-family:'Times New Roman',serif;font-size:12px;color:#444}
-.lq .pb p{margin:6px 0 0;padding:5px 8px;border-radius:999px;background:#0b1f4d;color:#fff;text-align:center;font-size:15px}
-.lq .pb p b{color:#ffd84a}
 .lq .tag{display:inline-block;border:1px solid var(--gold);border-radius:999px;padding:1px 9px;color:var(--gold);white-space:nowrap}
 .lq .star{margin:10px 0;padding:14px 12px;border:2px solid var(--gold);border-radius:14px;background:#3a3420;text-align:center;font-size:16px;line-height:1.5}
 .lq .star i{display:block;font-style:normal;font-size:40px;line-height:1.2}
@@ -348,10 +336,7 @@ html.bigon{overflow:hidden}
 @media (orientation:landscape) and (max-height:480px){.livezone.big>#lq .star{margin:6px 0;padding:6px 8px;font-size:13px}
 .livezone.big>#lq .star i{display:inline;font-size:20px}.livezone.big>#lq .star b{display:inline;font-size:17px}
 .livezone.big>#lq .star span{display:block}
-.livezone.big>#lq .pb{margin:4px 0;padding:5px 7px}.livezone.big>#lq .pb h4{margin:0 0 2px;font-size:13px}
-.livezone.big>#lq .pbr>b{margin:2px 0;padding:2px 5px;font-size:12px}.livezone.big>#lq .pbr i{height:18px}.livezone.big>#lq .pbr em{font-size:15px}
-.livezone.big>#lq .pbr>div{padding-right:40px}.livezone.big>#lq .pbr .ax{height:15px;padding:0;margin-right:40px}.livezone.big>#lq .ax span{top:0;font-size:10px}.livezone.big>#lq .ax span:nth-child(even){display:none}
-.livezone.big>#lq .pb p{margin:3px 0 0;padding:2px 6px;font-size:12px}}
+.livezone.big>#lq .pb{margin:4px 0;font-size:12.5px}.livezone.big>#lq .ax span:nth-child(even){display:none}}
 .live{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:6px}
 </style>
 <main id="v-vid" class="wrap hide">
@@ -390,6 +375,7 @@ html.bigon{overflow:hidden}
 
 
 
+<script src="poll.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -741,16 +727,7 @@ const lqCls=s=>s&&store.lqc&&store.lqc.sid===s.sid?store.lqc:null;
 function lqSteady(s){const c=lqCls(s);return !!(s.ended&&c&&s.n in c.a&&Object.keys(c.a).length>=s.n*STAR_PART)}
 const starBox=(ic,t,p,why)=>`<div class="star"><i>${ic}</i> <b>${t}</b><span>ಅಭಿನಂದನೆಗಳು, ${esc(p.name)}! ${why}</span></div>`;
 /* How many chose each option; the server sends it only after the answer is shown. */
-const lqPollOf=s=>s.status==='closed'&&Array.isArray(s.poll)&&s.poll.reduce((a,b)=>a+b,0)>0?s.poll:null;
-const POLLC=['#15803d','#1d5fe0','#e8650a','#7e22ce'];
-function pollBars(poll,ans){
-  const sum=poll.reduce((a,b)=>a+b,0),pc=poll.map(x=>Math.round(x*100/sum)),most=Math.max(...poll),full=Math.max(...pc)>50?100:50;
-  const top=poll.map((x,i)=>x===most?i+1:0).filter(Boolean);
-  return `<div class="pb"><h4>📊 ಉತ್ತರಿಸಿದವರ ಪ್ರತಿಶತ ವಿವರ (ಒಟ್ಟು ${sum})</h4><div class="pbr">`
-    +poll.map((x,i)=>`<b class="${i+1===ans?'ok':''}">${i+1===ans?'✓ ':''}ಆಯ್ಕೆ ${i+1}</b><div title="${x} ಜನ"><i style="--w:${pc[i]*100/full}%;--c:${POLLC[i]}"></i><em>${pc[i]}%</em></div>`).join('')
-    +`<span></span><div class="ax">${[0,1,2,3,4,5].map(k=>`<span style="left:${k*20}%">${k*full/5}%</span>`).join('')}</div></div>
-    <p>ಅತಿ ಹೆಚ್ಚು ಜನ ಆರಿಸಿದ್ದು: <b>ಆಯ್ಕೆ ${top.join(', ')} (${pc[top[0]-1]}%)</b></p></div>`;
-}
+const lqPollOf=s=>s.status==='closed'&&Array.isArray(s.poll)?s.poll:null;
 function lqTop(s,p){
   const b=LQ.lb.board,me=LQ.lb.me,mine=myAns(s),ok=mine===s.ans;
   return `<div class="lflash"><h3>🏆 ಪ್ರಶ್ನೆ ${s.n} ನಂತರ ಟಾಪ್ 10</h3>
