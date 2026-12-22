@@ -24,7 +24,7 @@ body.solid{background:#0b1630}
 .chips{display:flex;flex-wrap:wrap;gap:6px;max-height:96px;overflow:hidden}
 .chips span{background:#1f5f3f;border:1px solid #3fcf7f;border-radius:999px;padding:3px 10px;font-size:15px}
 ol{list-style:none;margin:0;padding:0;flex:1;overflow:hidden}
-li{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid #2c3b70;font-size:19px}
+li{display:flex;align-items:center;gap:10px;padding:5px 4px;border-bottom:1px solid #2c3b70;font-size:19px}
 li .r{width:30px;text-align:center;font-family:'Times New Roman',serif;font-weight:bold;color:#e8b84a}
 li .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 li .n small{color:#b4beda;font-size:14px}
@@ -38,8 +38,7 @@ li.top1 .r{color:#1a1300;background:#e8b84a;border-radius:50%;height:30px;line-h
 <body>
 <div id="p">
   <div class="h"><img src="logo192.png" alt="">ಅಚಲನ್ ಲೈವ್ ಲೀಡರ್‌ಬೋರ್ಡ್</div>
-  <div id="cur"></div>
-  <div class="lbl">ಮೊದಲ 10 ಸ್ಥಾನಗಳು</div>
+  <div class="lbl" id="tot">ಭಾಗವಹಿಸಿದವರು: 0</div>
   <ol id="lb"><li class="empty">ಇನ್ನೂ ಯಾರೂ ಇಲ್ಲ</li></ol>
   <div class="join">ಉತ್ತರಿಸಲು: <b>achalanacademy.com</b> → Videos</div>
 </div>
@@ -61,7 +60,8 @@ async function poll(){
 function okNow(){const m=S&&SNAP[S.sid+'|'+S.qid];if(!m||!B)return[];return(B.top||[]).filter(r=>r.c>(m[r.pid]||0))}
 function draw(){
   const top=(B&&S&&B.sid===S.sid?B.top:[])||[];
-  $('lb').innerHTML=top.length?top.slice(0,10).map((r,i)=>`<li class="${i?'':'top1'}"><span class="r">${i+1}</span><span class="n">${esc(r.name)} <small>${esc(r.place||'')}</small></span><span class="s">✓ ${r.c}</span></li>`).join(''):'<li class="empty">ಇನ್ನೂ ಯಾರೂ ಇಲ್ಲ</li>';
+  $('lb').innerHTML=top.length?top.slice(0,20).map((r,i)=>`<li class="${i?'':'top1'}"><span class="r">${i+1}</span><span class="n">${esc(r.name)} <small>${esc(r.place||'')}</small></span><span class="s">✓ ${r.c}</span></li>`).join(''):'<li class="empty">ಇನ್ನೂ ಯಾರೂ ಇಲ್ಲ</li>';
+  $('tot').textContent='ಭಾಗವಹಿಸಿದವರು: '+(B&&S&&B.sid===S.sid?B.total:0)+(B&&B.total>20?' • ಮೊದಲ 20 ಸ್ಥಾನಗಳು':'');return;
   clearInterval(tick);let h='';
   if(!S||!S.qid){h='<div class="q">ರಸಪ್ರಶ್ನೆ ಶೀಘ್ರದಲ್ಲೇ ಆರಂಭ… <b>achalanacademy.com</b> → Videos ತೆರೆದು ಹೆಸರು ಹಾಕಿ ಸೇರಿ</div>'}
   else if(S.status==='open'){h=`<div class="q"><b>ಪ್ರಶ್ನೆ ${S.n}</b> ತೆರೆದಿದೆ – ಈಗಲೇ ಉತ್ತರಿಸಿ!</div><div class="big"><div class="gold"><b id="left">–</b>ಸೆಕೆಂಡ್ ಉಳಿದಿದೆ</div><div class="ok"><b>${okNow().length}</b>ಸರಿ ಉತ್ತರಿಸಿದವರು</div></div>`+(okNow().length?'<div class="chips">'+okNow().map(r=>'<span>'+esc(r.name)+'</span>').join('')+'</div>':'');

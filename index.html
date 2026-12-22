@@ -265,6 +265,9 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
 .lq .msg{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--s2);font-size:17px}
 .lq .msg.ok{background:#14532d}.lq .msg.bad{background:#6b1a1f}
 .lq .meta{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:14px;gap:8px}
+.lq .qhint{margin:6px 0 4px;color:var(--mut);font-size:15px}
+.lq .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.lq .lgrid .lo{margin:0;min-height:64px;text-align:center;font-family:'Times New Roman',serif;font-size:26px;font-weight:bold}
 .lq .tm{color:var(--gold);font-family:'Times New Roman',serif;font-size:18px}
 .lb{width:100%;border-collapse:collapse;margin-top:10px;font-size:16px}
 .lb td{padding:7px 6px;border-bottom:1px solid var(--line)}
@@ -623,19 +626,19 @@ function lqDraw(){
   if(s.status==='idle'||!s.qid){h+='<p class="msg">ಮುಂದಿನ ಪ್ರಶ್ನೆಗಾಗಿ ಕಾಯಿರಿ… ನೇರ ತರಗತಿಯಲ್ಲಿ ಪ್ರಶ್ನೆ ಬಂದ ಕೂಡಲೇ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>'}
   else{
     const mine=myAns(s);
-    h+=`<div class="meta"><span>ಪ್ರಶ್ನೆ ${s.n}</span>${s.status==='open'?'<span class="tm" id="lq-left"></span>':''}</div><div class="qq">${esc(s.q)}</div>`;
+    h+=`<div class="meta"><span>ಪ್ರಶ್ನೆ ${s.n}</span>${s.status==='open'?'<span class="tm" id="lq-left"></span>':''}</div><p class="qhint">ಪ್ರಶ್ನೆ ವಿಡಿಯೋದಲ್ಲಿದೆ – ಸರಿಯಾದ ಆಯ್ಕೆಯ ಸಂಖ್ಯೆ ಒತ್ತಿ</p><div class="lgrid">`;
     h+=s.o.map((o,i)=>{const k=i+1;let c='lo';
       const qr=LQ.qr[s.sid+'|'+s.qid];
       if(s.status==='closed'){if(k===s.ans)c+=' ok';else if(k===mine)c+=' bad'}else if(k===mine)c+=qr===true?' ok':qr===false?' bad':' pick';
-      return `<button class="${c}" data-lq="${k}" ${s.status!=='open'||mine?'disabled':''}>(${k}) ${esc(o)}</button>`}).join('');
+      return `<button class="${c}" data-lq="${k}" ${s.status!=='open'||mine?'disabled':''}>(${k})</button>`}).join('')+'</div>';
     if(s.status==='open'){const qr=LQ.qr[s.sid+'|'+s.qid];
       h+=!mine?'':qr===true?`<p class="msg ok">✓ ಸರಿ ಉತ್ತರ! ನಿಮಗೆ 1 ಅಂಕ. ಲೀಡರ್‌ಬೋರ್ಡ್ ನೋಡಿ ↓</p>`
         :qr===false?`<p class="msg bad">✗ ತಪ್ಪು ಉತ್ತರ. ಸರಿ ಉತ್ತರ ಸಮಯ ಮುಗಿದಾಗ ಕಾಣುತ್ತದೆ.</p>`
         :`<p class="msg">ನಿಮ್ಮ ಉತ್ತರ (${mine}) ದಾಖಲಾಗುತ್ತಿದೆ…</p>`}
     else{const ok=mine===s.ans;
-      h+=!mine?`<p class="msg">ನೀವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸಿಲ್ಲ. ಸರಿ ಉತ್ತರ: (${s.ans}) ${esc(s.o[s.ans-1])}</p>`
+      h+=!mine?`<p class="msg">ನೀವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸಿಲ್ಲ. ಸರಿ ಉತ್ತರ: (${s.ans})</p>`
         :ok?`<p class="msg ok">✓ ಅಭಿನಂದನೆ! ನಿಮ್ಮ ಉತ್ತರ (${mine}) ಸರಿ.</p>`
-        :`<p class="msg bad">✗ ನಿಮ್ಮ ಉತ್ತರ (${mine}) ತಪ್ಪು. ಸರಿ ಉತ್ತರ: (${s.ans}) ${esc(s.o[s.ans-1])}</p>`}
+        :`<p class="msg bad">✗ ನಿಮ್ಮ ಉತ್ತರ (${mine}) ತಪ್ಪು. ಸರಿ ಉತ್ತರ: (${s.ans})</p>`}
   }
   const b=LQ.lb&&LQ.lb.board;
   if(b&&b.top&&b.top.length&&s&&b.sid===s.sid){
