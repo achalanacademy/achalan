@@ -286,8 +286,6 @@ html.bigon{overflow:hidden}
 .livezone.big>#lq>h3:first-child{display:none}
 .livezone.big>#lq .meta .btn2{min-height:34px;padding:0 8px;font-size:12px}
 .livezone.big>#lq .qhint{margin:2px 0;font-size:13px;line-height:1.35}
-.livezone.big>#lq .lgrid{gap:8px;margin:6px 0}
-.livezone.big>#lq .lgrid .lo{min-height:58px}
 .livezone.big>#lq .msg{margin-top:6px;padding:8px 10px;font-size:15px}}
 .lq{background:var(--s1);border:1px solid var(--gold);border-radius:14px;padding:14px;margin:14px 0}
 .lq h3{margin:0 0 8px;color:var(--gold);font-size:19px}
@@ -295,16 +293,10 @@ html.bigon{overflow:hidden}
 .lq .btn{width:100%;min-height:50px;border-radius:12px;border:0;background:var(--gold);color:#0b1630;font:inherit;font-size:17px;font-weight:bold;margin-top:8px}
 .lq .btn2{background:none;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:0 12px;font:inherit;font-size:14px}
 .lq .qq{font-size:18px;line-height:1.5;margin:6px 0 10px}
-.lq .lo{display:block;width:100%;text-align:left;min-height:50px;margin:7px 0;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:#fff;font:inherit;font-size:17px}
-.lq .lo.pick{border-color:var(--gold);background:#3a3420}
-.lq .lo.ok{background:#1f8f4e;border-color:#1f8f4e}
-.lq .lo.bad{background:#a8262d;border-color:#a8262d}
 .lq .msg{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--s2);font-size:17px}
 .lq .msg.ok{background:#14532d}.lq .msg.bad{background:#6b1a1f}
 .lq .meta{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:14px;gap:8px}
 .lq .qhint{margin:6px 0 4px;color:var(--mut);font-size:15px}
-.lq .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
-.lq .lgrid .lo{margin:0;min-height:64px;text-align:center;font-family:'Times New Roman',serif;font-size:26px;font-weight:bold}
 .lq .tm{color:var(--gold);font-family:'Times New Roman',serif;font-size:18px}
 .lb{width:100%;border-collapse:collapse;margin-top:10px;font-size:16px}
 .lb td{padding:7px 6px;border-bottom:1px solid var(--line)}
@@ -336,7 +328,7 @@ html.bigon{overflow:hidden}
 @media (orientation:landscape) and (max-height:480px){.livezone.big>#lq .star{margin:6px 0;padding:6px 8px;font-size:13px}
 .livezone.big>#lq .star i{display:inline;font-size:20px}.livezone.big>#lq .star b{display:inline;font-size:17px}
 .livezone.big>#lq .star span{display:block}
-.livezone.big>#lq .pb{margin:4px 0;font-size:12.5px}.livezone.big>#lq .ax span:nth-child(even){display:none}}
+.livezone.big>#lq .pb{margin:4px 0;font-size:12.5px}.livezone.big>#lq button.pr{min-height:40px}.livezone.big>#lq .ax span:nth-child(even){display:none}}
 .live{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:6px}
 </style>
 <main id="v-vid" class="wrap hide">
@@ -375,7 +367,7 @@ html.bigon{overflow:hidden}
 
 
 
-<script src="poll.js"></script>
+<script src="poll.js?v=2"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -669,7 +661,7 @@ $('vq').addEventListener('input',vdraw);
 
 /* ---------- live quiz + leaderboard ---------- */
 const QURL='https://script.google.com/macros/s/AKfycbymFvpjfIX3Tn7DAw0oGu-p1Hy-auz_CSh-e2RbZ6xAh1tLzrh_SdLQqq_bGmm66mwo/exec'; /* Apps Script Web app URL ಇಲ್ಲಿ */
-let LQ={qr:{},lbAt:0,s:null,t0:{},timer:null,cd:null,lbKey:'',lb:null,busy:false,err:'',flash:'',ask:null,over:''};
+let LQ={qr:{},lbAt:0,s:null,t0:{},timer:null,cd:null,lbKey:'',lb:null,busy:false,err:'',flash:'',ask:null,over:'',live:{k:'',n:[]}};
 const LQFLASH=6000; /* how long the top 10 stays after each question */
 const lqKey=s=>s.sid+'|'+s.qid;
 /* Time is up but the teacher has not shown the answer yet: status is still 'open', answering is not. */
@@ -686,7 +678,8 @@ async function lqPoll(){
   if(!lqOn())return;
   try{const s=await getJ(QURL+'?a=state');LQ.err='';
     if(s.status==='open'&&!LQ.t0[s.sid+'|'+s.qid])LQ.t0[s.sid+'|'+s.qid]=Date.now();
-    const ch=!LQ.s||LQ.s.qid!==s.qid||LQ.s.status!==s.status||LQ.s.sid!==s.sid||!!LQ.s.ended!==!!s.ended||String(LQ.s.poll)!==String(s.poll);s.end=Date.now()+(s.left||0)*1000;LQ.s=s;
+    const was=String(LQ.live.n);lqLive(lqKey(s),s.live);
+    const ch=!LQ.s||(String(LQ.live.n)!==was&&(myAns(s)||lqOver(LQ.s)))||LQ.s.qid!==s.qid||LQ.s.status!==s.status||LQ.s.sid!==s.sid||!!LQ.s.ended!==!!s.ended||String(LQ.s.poll)!==String(s.poll);s.end=Date.now()+(s.left||0)*1000;LQ.s=s;
     if(s.status==='closed'&&myAns(s))lqMark(s,myAns(s)===s.ans);
     if(s.status==='closed'&&LQ.lbKey!==s.sid+'|'+s.qid){LQ.lbKey=lqKey(s);if(LQ.t0[lqKey(s)])setTimeout(lqFlash,1500+Math.random()*1000,lqKey(s));else lqBoard()}
     if(ch){lqDraw();if(BIG)$('lq').scrollTop=0}
@@ -726,8 +719,15 @@ function lqMark(s,ok){
 const lqCls=s=>s&&store.lqc&&store.lqc.sid===s.sid?store.lqc:null;
 function lqSteady(s){const c=lqCls(s);return !!(s.ended&&c&&s.n in c.a&&Object.keys(c.a).length>=s.n*STAR_PART)}
 const starBox=(ic,t,p,why)=>`<div class="star"><i>${ic}</i> <b>${t}</b><span>ಅಭಿನಂದನೆಗಳು, ${esc(p.name)}! ${why}</span></div>`;
-/* How many chose each option; the server sends it only after the answer is shown. */
-const lqPollOf=s=>s.status==='closed'&&Array.isArray(s.poll)?s.poll:null;
+/* Counts to draw. While the question is open they come from LQ.live and are shown only to those who can no longer
+   answer, so that nobody copies the majority. The student's own tap counts at once, before the server confirms it. */
+function lqLive(k,n){if(Array.isArray(n)){const sum=a=>a.reduce((x,y)=>x+y,0);if(LQ.live.k!==k||sum(n)>=sum(LQ.live.n))LQ.live={k,n}}}
+function lqCount(s,mine){
+  if(s.status==='closed'&&Array.isArray(s.poll))return s.poll;
+  const n=LQ.live.k===lqKey(s)?LQ.live.n.slice():[0,0,0,0];
+  if(mine&&LQ.busy)n[mine-1]++;
+  return n.some(Boolean)?n:null;
+}
 function lqTop(s,p){
   const b=LQ.lb.board,me=LQ.lb.me,mine=myAns(s),ok=mine===s.ans;
   return `<div class="lflash"><h3>🏆 ಪ್ರಶ್ನೆ ${s.n} ನಂತರ ಟಾಪ್ 10</h3>
@@ -758,14 +758,15 @@ function lqDraw(){
     h+='<p class="msg">ಇಂದಿನ ತರಗತಿ ಮುಗಿದಿದೆ. ಭಾಗವಹಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ!</p>'}
   else if(s.status==='idle'||!s.qid){h+='<p class="msg">ಮುಂದಿನ ಪ್ರಶ್ನೆಗಾಗಿ ಕಾಯಿರಿ… ನೇರ ತರಗತಿಯಲ್ಲಿ ಪ್ರಶ್ನೆ ಬಂದ ಕೂಡಲೇ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>'}
   else{
-    const mine=myAns(s),over=lqOver(s),poll=lqPollOf(s);
+    const mine=myAns(s),over=lqOver(s);
     if(cls&&cls.star===s.n&&s.status==='open')h+=starBox('⭐','ಸ್ಟಾರ್ ಅಚಲನ್',p,'ಸತತವಾಗಿ 5 ಸರಿ ಉತ್ತರ!');
     h+=`<div class="meta"><span>ಪ್ರಶ್ನೆ ${s.n}</span>${s.status==='open'?'<span class="tm" id="lq-left"></span>':''}</div>`;
-    if(poll)h+=pollBars(poll,s.ans);
-    else h+='<p class="qhint">ಪ್ರಶ್ನೆ ವಿಡಿಯೋದಲ್ಲಿದೆ – ಸರಿಯಾದ ಆಯ್ಕೆಯ ಸಂಖ್ಯೆ ಒತ್ತಿ</p><div class="lgrid">'+s.o.map((o,i)=>{const k=i+1;let c='lo';
-      const qr=LQ.qr[s.sid+'|'+s.qid];
-      if(s.status==='closed'){if(k===s.ans)c+=' ok';else if(k===mine)c+=' bad'}else if(k===mine)c+=qr===true?' ok':qr===false?' bad':' pick';
-      return `<button class="${c}" data-lq="${k}" ${s.status!=='open'||over||mine?'disabled':''}>(${k})</button>`}).join('')+'</div>';
+    const qr=LQ.qr[lqKey(s)],mark={};
+    if(mine)mark[mine]=s.status==='closed'?(mine===s.ans?'ok':'bad'):qr===true?'ok':qr===false?'bad':'pick';
+    if(s.status==='closed')mark[s.ans]='ok';
+    const tap=s.status==='open'&&!over&&!mine;
+    if(tap)h+='<p class="qhint">ಪ್ರಶ್ನೆ ವಿಡಿಯೋದಲ್ಲಿದೆ</p>';
+    h+=pollBars(tap?null:lqCount(s,mine),mark,tap);
     if(over)h+='<p class="msg"><b>⏰ ಸಮಯ ಮುಗಿದಿದೆ.</b> ಇನ್ನು ಉತ್ತರಿಸಲು ಆಗುವುದಿಲ್ಲ. ಶಿಕ್ಷಕರು ತೋರಿಸಿದಾಗ ಸರಿ ಉತ್ತರ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>';
     if(s.status==='open'){const qr=LQ.qr[s.sid+'|'+s.qid];
       h+=!mine?'':qr===true?`<p class="msg ok">✓ ಸರಿ ಉತ್ತರ! ನಿಮಗೆ 1 ಅಂಕ. ಲೀಡರ್‌ಬೋರ್ಡ್ ನೋಡಿ ↓</p>`
@@ -782,7 +783,10 @@ function lqDraw(){
     if(LQ.lb.me)h+=`<p class="msg">ನಿಮ್ಮ ಸ್ಥಾನ: <b>${LQ.lb.me.rank}</b> / ${b.total} • ಸರಿ ${LQ.lb.me.c} • ತಪ್ಪು ${LQ.lb.me.w}</p>`;
     h+='<table class="lb">'+b.top.slice(0,10).map((r,i)=>`<tr class="${r.pid===p.pid?'me':''}"><td>${i+1}</td><td>${esc(r.name)}${r.place?`<br><small>${esc(r.place)}</small>`:''}</td><td>✓ ${r.c}<br><small>${r.t} ಸೆ</small></td></tr>`).join('')+'</table>';
   }
+  const bars=()=>[...el.querySelectorAll('.pb i')],from=bars().map(i=>i.style.getPropertyValue('--w'));
   el.innerHTML=h;
+  if(from.length){const b=bars(),to=b.map(i=>i.style.getPropertyValue('--w')); /* let the bars grow from where they were */
+    b.forEach((i,j)=>i.style.setProperty('--w',from[j]));el.offsetWidth;b.forEach((i,j)=>i.style.setProperty('--w',to[j]))}
   if(s&&s.status==='open'){const tk=()=>{const l=Math.max(0,Math.round((s.end-Date.now())/1000));const t=$('lq-left');if(t)t.textContent=l?'⏱ '+l+' ಸೆ':'ಸಮಯ ಮುಗಿದಿದೆ';if(!l){clearInterval(LQ.cd);if(LQ.over!==lqKey(s)){LQ.over=lqKey(s);setTimeout(lqDraw,0)}}};LQ.cd=setInterval(tk,1000);tk()}
 }
 async function lqAnswer(k){
@@ -792,7 +796,7 @@ async function lqAnswer(k){
   try{const r=await fetch(QURL,{method:'POST',body:JSON.stringify({a:'answer',pid:p.pid,name:p.name,place:p.place,qid:s.qid,c:k,ms:Date.now()-(LQ.t0[s.sid+'|'+s.qid]||Date.now())})}).then(r=>r.json());
     if(r.error==='closed'){delete store.qa[s.sid+'|'+s.qid];save();LQ.err='ಸಮಯ ಮುಗಿದಿದ್ದರಿಂದ ಉತ್ತರ ದಾಖಲಾಗಲಿಲ್ಲ.';}
     else if(r.error){delete store.qa[s.sid+'|'+s.qid];save();LQ.err='ಉತ್ತರ ಕಳುಹಿಸಲು ಆಗಲಿಲ್ಲ, ಮತ್ತೆ ಒತ್ತಿ.'}
-    else if(typeof r.correct==='boolean'){LQ.qr[s.sid+'|'+s.qid]=r.correct;lqMark(s,r.correct);setTimeout(lqBoard,300)}
+    else if(typeof r.correct==='boolean'){LQ.qr[s.sid+'|'+s.qid]=r.correct;lqLive(lqKey(s),r.live);lqMark(s,r.correct);setTimeout(lqBoard,300)}
   }catch(e){delete store.qa[s.sid+'|'+s.qid];save();LQ.err='ಉತ್ತರ ಕಳುಹಿಸಲು ಆಗಲಿಲ್ಲ, ಮತ್ತೆ ಒತ್ತಿ.'}
   LQ.busy=false;lqDraw();setTimeout(()=>{LQ.err='';},4000);
 }
