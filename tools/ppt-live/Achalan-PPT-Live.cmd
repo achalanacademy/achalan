@@ -67,7 +67,7 @@ function Get-Current {
     if ($script:S.CacheKey -ne $key) { $script:S.CacheQ = Read-Question $slide $key; $script:S.CacheKey = $key }
     return @{ Show = $true; Key = $key; Q = $script:S.CacheQ }
   }
-  catch { return $none }   # PowerPoint is busy; the next tick tries again
+  catch { $none.Why = $_.Exception.Message; return $none }   # often just PowerPoint being busy; the next tick tries again
   finally { if ([Runtime.InteropServices.Marshal]::IsComObject($app)) { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($app) } }
 }
 
@@ -125,7 +125,7 @@ function Step-Quiz {
   Complete-Job
   $c = Get-Current
   if ($c.Key -ne $S.SeenKey) { $S.SeenKey = $c.Key; $S.SeenAt = $now }
-  $S.Slide = if (-not $c.Show) { 'ಸ್ಲೈಡ್ ಶೋ ಇನ್ನೂ ಆರಂಭವಾಗಿಲ್ಲ' } elseif ($c.Q) { 'ಸ್ಲೈಡ್: ' + $c.Q.Label } else { 'ಸ್ಲೈಡ್: ಪ್ರಶ್ನೆ ಇಲ್ಲದ ಸ್ಲೈಡ್' }
+  $S.Slide = if ($c.Why) { 'PowerPoint: ' + $c.Why } elseif (-not $c.Show) { 'ಸ್ಲೈಡ್ ಶೋ ಇನ್ನೂ ಆರಂಭವಾಗಿಲ್ಲ' } elseif ($c.Q) { 'ಸ್ಲೈಡ್: ' + $c.Q.Label } else { 'ಸ್ಲೈಡ್: ಪ್ರಶ್ನೆ ಇಲ್ಲದ ಸ್ಲೈಡ್' }
   if ($S.Job -or -not $S.On -or $now -lt $S.RetryAt) { return }
   if ($S.Check) { Send-Req 'host' @{ a = 'host' } $null; return }
   $steady = ($now - $S.SeenAt).TotalMilliseconds -ge 700      # do not open slides that are only passed over

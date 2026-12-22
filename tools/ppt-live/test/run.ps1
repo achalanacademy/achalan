@@ -11,7 +11,9 @@ Start-Process python -ArgumentList "`"$here\mock_server.py`" `"$log`"" -NoNewWin
 Start-Process powershell -ArgumentList "-NoProfile -STA -ExecutionPolicy Bypass -File `"$here\fake_ppt.ps1`" -SlideFile `"$slide`"" -NoNewWindow
 Start-Sleep 6
 $a = [Runtime.InteropServices.Marshal]::GetActiveObject('PowerPoint.Application')
-"fake slide show windows: $($a.SlideShowWindows.Count)"; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($a)
+"fake slide show windows: $($a.SlideShowWindows.Count)"; 
+Set-Content $slide 2; $w = $a.SlideShowWindows.Item(1); "slide $($w.View.Slide.SlideID) of $($w.Presentation.Name), $(@($w.View.Slide.Shapes).Count) shapes"; Set-Content $slide 0
+[void][Runtime.InteropServices.Marshal]::ReleaseComObject($a)
 # same file, pointed at the local server, in a folder whose name needs quoting
 $dir = Join-Path $out "a b's"; [void](New-Item -ItemType Directory -Force $dir)
 $t = [IO.File]::ReadAllText("$here\..\Achalan-PPT-Live.cmd") -replace 'https://script\.google\.com/macros/s/[^'']+', 'http://127.0.0.1:8765/' -replace 'Secs = 60', 'Secs = 20' -replace "SelectedItem = '60'", "SelectedItem = '20'"
