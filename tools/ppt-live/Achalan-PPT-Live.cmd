@@ -5,7 +5,7 @@ start "" powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hid
 exit /b
 #>
 # Achalan PPT Live: watches the running PowerPoint slide show. When a question slide appears it opens
-# that question in the live quiz (the same requests host.html sends). When time runs out it beeps; the
+# that question in the live quiz (the same requests host.html sends). When time runs out answering stops; the
 # answer is shown (the question is closed) when the teacher clicks the right option on the slide, presses
 # the button in this window, or moves to another slide. A question slide has four shapes named opt_ok_N / opt_no_N (N = 0..3).
 # Keep this file UTF-8 without BOM and with CRLF line endings: it is both a batch file and PowerShell.
@@ -44,7 +44,7 @@ $script:S = @{
   Job = $null; RetryAt = [datetime]::MinValue; HostAt = [datetime]::MinValue
   SeenKey = ''; SeenAt = [datetime]::MinValue; CacheKey = ''; CacheQ = $null
   Slide = ''; Msg = ''; Err = ''; Count = 0; NeedPin = $false; Check = $null
-  Hwnd = [IntPtr]::Zero; Reveal = $false; Over = $false; Beep = $true
+  Hwnd = [IntPtr]::Zero; Reveal = $false; Over = $false
 }
 
 # ---------- PowerPoint ----------
@@ -152,15 +152,6 @@ function Complete-Job {
   }
 }
 
-function New-Beep {
-  $rate = 22050; $n = [int]($rate * 0.7); $m = New-Object IO.MemoryStream; $b = New-Object IO.BinaryWriter $m
-  $b.Write([Text.Encoding]::ASCII.GetBytes('RIFF')); $b.Write([int](36 + $n * 2)); $b.Write([Text.Encoding]::ASCII.GetBytes('WAVEfmt '))
-  $b.Write([int]16); $b.Write([int16]1); $b.Write([int16]1); $b.Write([int]$rate); $b.Write([int]($rate * 2)); $b.Write([int16]2); $b.Write([int16]16)
-  $b.Write([Text.Encoding]::ASCII.GetBytes('data')); $b.Write([int]($n * 2))
-  for ($i = 0; $i -lt $n; $i++) { $b.Write([int16](12000 * [Math]::Min(1, [Math]::Min($i, $n - $i) / 400) * [Math]::Sin(2 * [Math]::PI * 880 * $i / $rate))) }
-  $m.Position = 0; $p = New-Object Media.SoundPlayer $m; $p.Load(); return $p
-}
-
 # Called often: did the teacher click the right option of the open question on the slide?
 function Watch-Click {
   $S = $script:S; $q = $S.CacheQ
@@ -177,7 +168,6 @@ function Step-Quiz {
   $S.Slide = if ($c.Why) { 'PowerPoint: ' + $c.Why } elseif (-not $c.Show) { 'ಸ್ಲೈಡ್ ಶೋ ಇನ್ನೂ ಆರಂಭವಾಗಿಲ್ಲ' } elseif ($c.Q) { 'ಸ್ಲೈಡ್: ' + $c.Q.Label } else { 'ಸ್ಲೈಡ್: ಪ್ರಶ್ನೆ ಇಲ್ಲದ ಸ್ಲೈಡ್' }
   if ($S.OpenKey -and -not $S.Over -and $now -ge $S.Until) {
     $S.Over = $true; $S.Msg = 'ಸಮಯ ಮುಗಿದಿದೆ. ಉತ್ತರ ತೋರಿಸಲು ಸ್ಲೈಡ್‌ನಲ್ಲಿ ಸರಿ ಉತ್ತರ ಕ್ಲಿಕ್ ಮಾಡಿ'
-    if ($S.Beep) { try { $script:Beeper.Play() } catch { } }
   }
   if ($S.Job -or -not $S.On -or $now -lt $S.RetryAt) { return }
   if ($S.Check) { Send-Req 'host' @{ a = 'host' } $null; return }
@@ -229,8 +219,6 @@ function New-Ui {
   & $add 'SecL' 'Label' 'ಸಮಯ (ಸೆಕೆಂಡ್)' 16 236 170 30
   & $add 'Secs' 'ComboBox' '' 190 234 70 32
   $ui.Secs.DropDownStyle = 'DropDownList'; [void]$ui.Secs.Items.AddRange(@('20', '30', '45', '60')); $ui.Secs.SelectedItem = '60'
-  & $add 'Beep' 'CheckBox' 'ಸಮಯ ಮುಗಿದಾಗ ಬೀಪ್' 290 232 214 34
-  $ui.Beep.Checked = $true
   & $add 'New' 'Button' 'ಹೊಸ ರಸಪ್ರಶ್ನೆ' 16 278 240 40
   & $add 'Stop' 'Button' 'ಉತ್ತರ ತೋರಿಸಿ' 264 278 240 40
   & $add 'End' 'Button' '★ ತರಗತಿ ಮುಗಿಸಿ – ಪಟ್ಟ ನೀಡಿ' 16 326 488 40
@@ -268,9 +256,7 @@ function Start-App {
     $a = [Windows.Forms.MessageBox]::Show($ui.Form, "ತರಗತಿ ಮುಗಿಸಬೇಕೇ?`n`nಅರ್ಹ ವಿದ್ಯಾರ್ಥಿಗಳ ಫೋನ್‌ನಲ್ಲಿ ""ಕನ್ಸಿಸ್ಟೆಂಟ್ ಸ್ಟಾರ್"" ಪಟ್ಟ ಕಾಣುತ್ತದೆ.", 'ಅಚಲನ್', 'YesNo', 'Question')
     if ($a -eq 'Yes' -and -not $S.Job) { Send-Req 'end' @{ a = 'end' } $null }
   })
-  $ui.Beep.Add_CheckedChanged({ $S.Beep = $ui.Beep.Checked })
   $ui.Stop.Add_Click({ $S.Reveal = $true })
-  $script:Beeper = New-Beep
   $m = New-Object Windows.Forms.Timer; $m.Interval = 40; $m.Add_Tick({ Watch-Click })
   $t = New-Object Windows.Forms.Timer; $t.Interval = 300
   $t.Add_Tick({
