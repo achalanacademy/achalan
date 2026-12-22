@@ -37,11 +37,16 @@ Shot '4-over'
 Click 0; Start-Sleep 2    # a wrong option does not show the answer
 Click 2; Start-Sleep 3    # the right one does
 Go 5 3000; Shot '5-end'
+# the end-of-class button, the lowest one in the centred window, asks once and then sends 'end'
+$s = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+[void][T.M]::SetCursorPos([int]($s.Width / 2), [int]($s.Height / 2 + 144)); Start-Sleep -Milliseconds 60
+[T.M]::mouse_event(2, 0, 0, 0, 0); [T.M]::mouse_event(4, 0, 0, 0, 0); Start-Sleep 2; Shot '6-ask-end'
+[Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3; Shot '7-ended'
 $L = @(Get-Content $log -Encoding UTF8 | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json })
 Get-Content $log -Encoding UTF8
 $got = ($L | ForEach-Object { if ($_.a -eq 'ask') { "ask$($_.ans)" } else { $_.a } }) -join ' '
 "got: $got"
-if ($got -ne 'new ask2 close ask4 close ask3 close') { throw 'wrong sequence' }
+if ($got -ne 'new ask2 close ask4 close ask3 close end') { throw 'wrong sequence' }
 if ($L[1].q -ne ([regex]::Unescape('\u0C95\u0CA8\u0CCD\u0CA8\u0CA1') + " Q1:`ni. one`nii. two")) { throw 'wrong question text' }
 if ($L[1].o[1] -ne ([string][char]0x0C86 + " '1'")) { throw 'wrong option text' }
 $gap = $L[6].t - $L[5].t; if ($gap -lt 24 -or $gap -gt 28) { throw "answer shown after $gap s" }

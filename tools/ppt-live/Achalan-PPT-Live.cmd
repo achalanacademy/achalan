@@ -139,6 +139,7 @@ function Complete-Job {
     'ask' { Set-Open $job.Ctx ([datetime]::Now.AddSeconds($S.Secs)); $S.Count = 0 }
     'close' { $S.OpenKey = ''; $S.Reveal = $false; $S.Msg = 'ಸರಿ ಉತ್ತರ ತೋರಿಸಲಾಗಿದೆ' }
     'new' { $S.Asked = @{}; $S.OpenKey = ''; $S.Count = 0; $S.On = $true; $S.Msg = 'ಹೊಸ ರಸಪ್ರಶ್ನೆ ಸಿದ್ಧ. ಸ್ಲೈಡ್ ಶೋ ಆರಂಭಿಸಿ.' }
+    'end' { $S.OpenKey = ''; $S.Reveal = $false; $S.Msg = 'ತರಗತಿ ಮುಗಿದಿದೆ. ಪಟ್ಟಗಳು ವಿದ್ಯಾರ್ಥಿಗಳ ಫೋನ್‌ನಲ್ಲಿ ಕಾಣುತ್ತವೆ.' }
     'host' {
       if ($null -ne $r.count) { $S.Count = [int]$r.count }
       if ($S.Check) {
@@ -207,7 +208,7 @@ function Save-Pin([string]$pin) {
 function New-Ui {
   $bg = [Drawing.ColorTranslator]::FromHtml('#0b1630'); $gold = [Drawing.ColorTranslator]::FromHtml('#e6b84f')
   $f = New-Object Windows.Forms.Form
-  $f.Text = 'ಅಚಲನ್ – PPT ಲೈವ್ ಲಿಂಕ್'; $f.ClientSize = '520,330'; $f.StartPosition = 'CenterScreen'
+  $f.Text = 'ಅಚಲನ್ – PPT ಲೈವ್ ಲಿಂಕ್'; $f.ClientSize = '520,378'; $f.StartPosition = 'CenterScreen'
   $f.FormBorderStyle = 'FixedSingle'; $f.MaximizeBox = $false; $f.BackColor = $bg; $f.ForeColor = 'White'
   $f.Font = New-Object Drawing.Font('Nirmala UI', 12)
   $ui = @{ Form = $f }
@@ -232,6 +233,7 @@ function New-Ui {
   $ui.Beep.Checked = $true
   & $add 'New' 'Button' 'ಹೊಸ ರಸಪ್ರಶ್ನೆ' 16 278 240 40
   & $add 'Stop' 'Button' 'ಉತ್ತರ ತೋರಿಸಿ' 264 278 240 40
+  & $add 'End' 'Button' '★ ತರಗತಿ ಮುಗಿಸಿ – ಪಟ್ಟ ನೀಡಿ' 16 326 488 40
   return $ui
 }
 
@@ -241,7 +243,7 @@ function Update-Ui($ui) {
   $ui.Info.Text = if ($S.OpenKey) { 'ಉಳಿದ ಸಮಯ: ' + [Math]::Max(0, [int]($S.Until - [datetime]::Now).TotalSeconds) + ' ಸೆ   •   ಉತ್ತರಿಸಿದವರು: ' + $S.Count } else { '' }
   foreach ($n in 'PinL', 'Pin', 'Go') { $ui[$n].Visible = -not $S.On }
   $ui.Go.Enabled = -not $S.Job
-  $ui.New.Enabled = $S.On -and -not $S.Job; $ui.Stop.Enabled = [bool]$S.OpenKey
+  $ui.New.Enabled = $S.On -and -not $S.Job; $ui.Stop.Enabled = [bool]$S.OpenKey; $ui.End.Enabled = $ui.New.Enabled
 }
 
 function Start-App {
@@ -261,6 +263,11 @@ function Start-App {
   $ui.Pin.Add_KeyDown({ if ($_.KeyCode -eq 'Enter') { $_.SuppressKeyPress = $true; $ui.Go.PerformClick() } })
   $ui.Secs.Add_SelectedIndexChanged({ $S.Secs = [int]$ui.Secs.SelectedItem })
   $ui.New.Add_Click({ if (-not $S.Job -and (& $ask)) { Send-Req 'new' @{ a = 'new' } $null } })
+  $ui.End.Add_Click({
+    if ($S.Job) { return }
+    $a = [Windows.Forms.MessageBox]::Show($ui.Form, "ತರಗತಿ ಮುಗಿಸಬೇಕೇ?`n`nಅರ್ಹ ವಿದ್ಯಾರ್ಥಿಗಳ ಫೋನ್‌ನಲ್ಲಿ ""ಕನ್ಸಿಸ್ಟೆಂಟ್ ಸ್ಟಾರ್"" ಪಟ್ಟ ಕಾಣುತ್ತದೆ.", 'ಅಚಲನ್', 'YesNo', 'Question')
+    if ($a -eq 'Yes' -and -not $S.Job) { Send-Req 'end' @{ a = 'end' } $null }
+  })
   $ui.Beep.Add_CheckedChanged({ $S.Beep = $ui.Beep.Checked })
   $ui.Stop.Add_Click({ $S.Reveal = $true })
   $script:Beeper = New-Beep
