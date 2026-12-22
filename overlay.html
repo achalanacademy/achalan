@@ -30,6 +30,7 @@ li .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 li .n small{color:#b4beda;font-size:14px}
 li .s{font-family:'Times New Roman',serif;font-weight:bold}
 li.top1 .r{color:#1a1300;background:#e8b84a;border-radius:50%;height:30px;line-height:30px}
+.pb{margin:0;font-size:17px}
 .join{font-size:15px;text-align:center;color:#b4beda}
 .join b{color:#fff;font-family:'Times New Roman',serif;font-size:18px}
 .empty{color:#b4beda;font-size:16px;padding:8px 0}
@@ -39,9 +40,11 @@ li.top1 .r{color:#1a1300;background:#e8b84a;border-radius:50%;height:30px;line-h
 <div id="p">
   <div class="h"><img src="logo192.png" alt="">ಅಚಲನ್ ಲೈವ್ ಲೀಡರ್‌ಬೋರ್ಡ್</div>
   <div class="lbl" id="tot">ಭಾಗವಹಿಸಿದವರು: 0</div>
+  <div id="pl"></div>
   <ol id="lb"><li class="empty">ಇನ್ನೂ ಯಾರೂ ಇಲ್ಲ</li></ol>
   <div class="join">ಉತ್ತರಿಸಲು: <b>achalanacademy.com</b> → Videos</div>
 </div>
+<script src="poll.js"></script>
 <script>
 const U='https://script.google.com/macros/s/AKfycbymFvpjfIX3Tn7DAw0oGu-p1Hy-auz_CSh-e2RbZ6xAh1tLzrh_SdLQqq_bGmm66mwo/exec';
 if(/solid/.test(location.search))document.body.classList.add('solid');
@@ -59,6 +62,7 @@ async function poll(){
   setTimeout(poll,3000)}
 function okNow(){const m=S&&SNAP[S.sid+'|'+S.qid];if(!m||!B)return[];return(B.top||[]).filter(r=>r.c>(m[r.pid]||0))}
 function draw(){
+  $('pl').innerHTML=S&&S.status==='closed'&&S.poll?pollBars(S.poll,S.ans):'';
   const top=(B&&S&&B.sid===S.sid?B.top:[])||[];
   $('lb').innerHTML=top.length?top.slice(0,20).map((r,i)=>`<li class="${i?'':'top1'}"><span class="r">${i+1}</span><span class="n">${esc(r.name)} <small>${esc(r.place||'')}</small></span><span class="s">✓ ${r.c}</span></li>`).join(''):'<li class="empty">ಇನ್ನೂ ಯಾರೂ ಇಲ್ಲ</li>';
   $('tot').textContent='ಭಾಗವಹಿಸಿದವರು: '+(B&&S&&B.sid===S.sid?B.total:0)+(B&&B.total>20?' • ಮೊದಲ 20 ಸ್ಥಾನಗಳು':'');return;
