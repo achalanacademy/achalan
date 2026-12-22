@@ -660,9 +660,20 @@ $('vq').addEventListener('input',vdraw);
 
 /* ---------- live quiz + leaderboard ---------- */
 const QURL='https://script.google.com/macros/s/AKfycbymFvpjfIX3Tn7DAw0oGu-p1Hy-auz_CSh-e2RbZ6xAh1tLzrh_SdLQqq_bGmm66mwo/exec'; /* Apps Script Web app URL ಇಲ್ಲಿ */
-let LQ={qr:{},lbAt:0,s:null,t0:{},timer:null,cd:null,lbKey:'',lb:null,busy:false,err:'',flash:'',ask:null,z:''};
+let LQ={qr:{},lbAt:0,s:null,t0:{},timer:null,cd:null,lbKey:'',lb:null,busy:false,err:'',flash:'',ask:null,over:''};
 const LQFLASH=6000; /* how long the top 10 stays after each question */
 const lqKey=s=>s.sid+'|'+s.qid;
+/* Time is up but the teacher has not shown the answer yet: status is still 'open', answering is not. */
+const lqOver=s=>s.status==='open'&&(LQ.over===lqKey(s)||s.end-Date.now()<500);
+/* Browsers allow sound only after a tap, so the first tap on the page prepares it. */
+let AC=null;
+document.addEventListener('click',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}},true);
+function lqBeep(){
+  try{if(!AC||AC.state!=='running')return;
+    const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=880;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.02);g.gain.setValueAtTime(.35,t+.65);g.gain.linearRampToValueAtTime(0,t+.75);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.8)}catch(e){}
+}
 const lqOn=()=>QURL&&!$('v-vid').classList.contains('hide')&&!document.hidden;
 const pl=()=>store.player;
 function lqStart(){
@@ -723,15 +734,16 @@ function lqDraw(){
   if(!s){el.innerHTML=h+'<p class="msg">ಲೋಡ್ ಆಗುತ್ತಿದೆ…</p>';return}
   if(s.status==='idle'||!s.qid){h+='<p class="msg">ಮುಂದಿನ ಪ್ರಶ್ನೆಗಾಗಿ ಕಾಯಿರಿ… ನೇರ ತರಗತಿಯಲ್ಲಿ ಪ್ರಶ್ನೆ ಬಂದ ಕೂಡಲೇ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>'}
   else{
-    const mine=myAns(s);
+    const mine=myAns(s),over=lqOver(s);
     h+=`<div class="meta"><span>ಪ್ರಶ್ನೆ ${s.n}</span>${s.status==='open'?'<span class="tm" id="lq-left"></span>':''}</div><p class="qhint">ಪ್ರಶ್ನೆ ವಿಡಿಯೋದಲ್ಲಿದೆ – ಸರಿಯಾದ ಆಯ್ಕೆಯ ಸಂಖ್ಯೆ ಒತ್ತಿ</p><div class="lgrid">`;
     h+=s.o.map((o,i)=>{const k=i+1;let c='lo';
       const qr=LQ.qr[s.sid+'|'+s.qid];
       if(s.status==='closed'){if(k===s.ans)c+=' ok';else if(k===mine)c+=' bad'}else if(k===mine)c+=qr===true?' ok':qr===false?' bad':' pick';
-      return `<button class="${c}" data-lq="${k}" ${s.status!=='open'||mine?'disabled':''}>(${k})</button>`}).join('')+'</div>';
+      return `<button class="${c}" data-lq="${k}" ${s.status!=='open'||over||mine?'disabled':''}>(${k})</button>`}).join('')+'</div>';
+    if(over)h+='<p class="msg"><b>⏰ ಸಮಯ ಮುಗಿದಿದೆ.</b> ಇನ್ನು ಉತ್ತರಿಸಲು ಆಗುವುದಿಲ್ಲ. ಶಿಕ್ಷಕರು ತೋರಿಸಿದಾಗ ಸರಿ ಉತ್ತರ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>';
     if(s.status==='open'){const qr=LQ.qr[s.sid+'|'+s.qid];
       h+=!mine?'':qr===true?`<p class="msg ok">✓ ಸರಿ ಉತ್ತರ! ನಿಮಗೆ 1 ಅಂಕ. ಲೀಡರ್‌ಬೋರ್ಡ್ ನೋಡಿ ↓</p>`
-        :qr===false?`<p class="msg bad">✗ ತಪ್ಪು ಉತ್ತರ. ಸರಿ ಉತ್ತರ ಸಮಯ ಮುಗಿದಾಗ ಕಾಣುತ್ತದೆ.</p>`
+        :qr===false?`<p class="msg bad">✗ ತಪ್ಪು ಉತ್ತರ. ಶಿಕ್ಷಕರು ತೋರಿಸಿದಾಗ ಸರಿ ಉತ್ತರ ಕಾಣುತ್ತದೆ.</p>`
         :`<p class="msg">ನಿಮ್ಮ ಉತ್ತರ (${mine}) ದಾಖಲಾಗುತ್ತಿದೆ…</p>`}
     else{const ok=mine===s.ans;
       h+=!mine?`<p class="msg">ನೀವು ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸಿಲ್ಲ. ಸರಿ ಉತ್ತರ: (${s.ans})</p>`
@@ -745,10 +757,10 @@ function lqDraw(){
     h+='<table class="lb">'+b.top.slice(0,10).map((r,i)=>`<tr class="${r.pid===p.pid?'me':''}"><td>${i+1}</td><td>${esc(r.name)}${r.place?`<br><small>${esc(r.place)}</small>`:''}</td><td>✓ ${r.c}<br><small>${r.t} ಸೆ</small></td></tr>`).join('')+'</table>';
   }
   el.innerHTML=h;
-  if(s&&s.status==='open'){const tk=()=>{const l=Math.max(0,Math.round((s.end-Date.now())/1000));const t=$('lq-left');if(t)t.textContent=l?'⏱ '+l+' ಸೆ':'ಸಮಯ ಮುಗಿದಿದೆ';if(!l){clearInterval(LQ.cd);if(LQ.z!==lqKey(s)){LQ.z=lqKey(s);clearTimeout(LQ.timer);LQ.timer=setTimeout(lqPoll,1000+Math.random()*1500)}}};LQ.cd=setInterval(tk,1000);tk()}
+  if(s&&s.status==='open'){const tk=()=>{const l=Math.max(0,Math.round((s.end-Date.now())/1000));const t=$('lq-left');if(t)t.textContent=l?'⏱ '+l+' ಸೆ':'ಸಮಯ ಮುಗಿದಿದೆ';if(!l){clearInterval(LQ.cd);if(LQ.over!==lqKey(s)){LQ.over=lqKey(s);if(s.left>0)lqBeep();setTimeout(lqDraw,0)}}};LQ.cd=setInterval(tk,1000);tk()}
 }
 async function lqAnswer(k){
-  const s=LQ.s,p=pl();if(!s||!p||s.status!=='open'||myAns(s)||LQ.busy)return;
+  const s=LQ.s,p=pl();if(!s||!p||s.status!=='open'||lqOver(s)||myAns(s)||LQ.busy)return;
   LQ.busy=true;store.qa=store.qa||{};store.qa[s.sid+'|'+s.qid]=k;
   const ks=Object.keys(store.qa);if(ks.length>200)delete store.qa[ks[0]];save();lqDraw();
   try{const r=await fetch(QURL,{method:'POST',body:JSON.stringify({a:'answer',pid:p.pid,name:p.name,place:p.place,qid:s.qid,c:k,ms:Date.now()-(LQ.t0[s.sid+'|'+s.qid]||Date.now())})}).then(r=>r.json());
