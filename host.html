@@ -81,7 +81,7 @@ function rsDraw(){if(!$('rs').classList.contains('on')||!D)return;const s=D.full
   else{const m=SNAP[s.sid+'|'+s.qid];const ready=m&&b.sid===s.sid&&b.at&&(!s.closedAt||b.at>=s.closedAt);
     const ok=m?top.filter(r=>r.c>(m[r.pid]||0)):[];const okN=ok.length,noN=Math.max(0,D.count-okN);
     h+='<p class="rans">✔ ಸರಿ ಉತ್ತರ: ('+s.ans+') '+esc((s.o||[])[s.ans-1])+'</p>';
-    h+='<div class="rbig"><div class="ok"><b>'+(m?okN:'–')+'</b>ಸರಿ ಉತ್ತರ</div><div class="no"><b>'+(m?noN:'–')+'</b>ತಪ್ಪು ಉತ್ತರ</div><div class="tot"><b>'+D.count+'</b>ಒಟ್ಟು ಉತ್ತರಿಸಿದವರು</div></div>'+(s.poll?pollBars(s.poll,s.ans):'');
+    h+='<div class="rbig"><div class="ok"><b>'+(m?okN:'–')+'</b>ಸರಿ ಉತ್ತರ</div><div class="no"><b>'+(m?noN:'–')+'</b>ತಪ್ಪು ಉತ್ತರ</div><div class="tot"><b>'+D.count+'</b>ಒಟ್ಟು ಉತ್ತರಿಸಿದವರು</div></div>'+(s.poll?pollBars(s.poll,{[s.ans]:'ok'}):'');
     if(okN)h+='<h3>👏 ಸರಿ ಉತ್ತರ ನೀಡಿದವರು</h3><div class="chips">'+ok.map(r=>'<span>'+esc(r.name)+(r.place?' • '+esc(r.place):'')+'</span>').join('')+'</div>'+(b.total>top.length?'<p class="mut">(ಲೀಡರ್‌ಬೋರ್ಡ್‌ನ ಮೊದಲ '+top.length+' ಜನರಲ್ಲಿ)</p>':'');
     else if(m)h+='<p class="rwait" style="margin-top:10px">ಈ ಪ್ರಶ್ನೆಗೆ ಯಾರೂ ಸರಿ ಉತ್ತರ ನೀಡಿಲ್ಲ</p>'}
   if(top.length)h+='<h3>🏆 ಲೀಡರ್‌ಬೋರ್ಡ್ – ಮೊದಲ 10</h3><table>'+top.slice(0,10).map((r,i)=>'<tr><td class="r">'+(i+1)+'</td><td>'+esc(r.name)+' <span class="mut">'+esc(r.place||'')+'</span></td><td>✓ '+r.c+'</td></tr>').join('')+'</table>';
@@ -91,7 +91,7 @@ function draw(){
   const s=D.full||{};clearInterval(cd);
   const lab={idle:'ಕಾಯುತ್ತಿದೆ',open:'ಪ್ರಶ್ನೆ ತೆರೆದಿದೆ',closed:'ಉತ್ತರ ತೋರಿಸಲಾಗಿದೆ'}[s.status]||s.status;
   $('st').innerHTML=`ರಸಪ್ರಶ್ನೆ: <b>${esc(s.sid)}</b> • ಸ್ಥಿತಿ: <b>${lab}</b> • ಉತ್ತರಿಸಿದವರು: <span class="big">${D.count}</span>`;
-  if(s.qid){$('cur').innerHTML=`ಪ್ರಶ್ನೆ ${s.n}: ${esc(s.q)} — ಸರಿ ಉತ್ತರ (${s.ans}) ${esc((s.o||[])[s.ans-1])} <span id="left"></span>${s.status==='closed'&&s.poll?pollBars(s.poll,s.ans):''}`;
+  if(s.qid){$('cur').innerHTML=`ಪ್ರಶ್ನೆ ${s.n}: ${esc(s.q)} — ಸರಿ ಉತ್ತರ (${s.ans}) ${esc((s.o||[])[s.ans-1])} <span id="left"></span>${s.status==='closed'&&s.poll?pollBars(s.poll,{[s.ans]:'ok'}):''}`;
     if(s.status==='open'){const tk=()=>{const l=Math.max(0,Math.round((s.until-Date.now())/1000));const e=$('left');if(e)e.textContent=l?` • ⏱ ${l} ಸೆ`:' • ಸಮಯ ಮುಗಿದಿದೆ – ಉತ್ತರ ತೋರಿಸಲು ಮೇಲಿನ ಬಟನ್ ಒತ್ತಿ';if(!l)clearInterval(cd)};tk();cd=setInterval(tk,1000)}}
   else $('cur').textContent='ಇನ್ನೂ ಯಾವುದೇ ಪ್ರಶ್ನೆ ತೆರೆದಿಲ್ಲ.';
   $('ql').innerHTML=D.questions.length?D.questions.map(q=>`<div class="qi"><div><b>${esc(q.id)}</b> ${esc(q.q)}<br><span class="mut">ಸರಿ: (${q.ans}) ${esc(q.o[q.ans-1])}</span></div><button data-open="${esc(q.id)}">ತೆರೆ</button></div>`).join(''):'<p class="mut">Questions ಹಾಳೆಯಲ್ಲಿ ಪ್ರಶ್ನೆಗಳಿಲ್ಲ.</p>';

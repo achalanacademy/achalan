@@ -62,7 +62,7 @@ async function poll(){
   setTimeout(poll,3000)}
 function okNow(){const m=S&&SNAP[S.sid+'|'+S.qid];if(!m||!B)return[];return(B.top||[]).filter(r=>r.c>(m[r.pid]||0))}
 function draw(){
-  $('pl').innerHTML=S&&S.status==='closed'&&S.poll?pollBars(S.poll,S.ans):'';
+  $('pl').innerHTML=S&&S.status==='closed'&&S.poll?pollBars(S.poll,{[S.ans]:'ok'}):'';
   const top=(B&&S&&B.sid===S.sid?B.top:[])||[];
   $('lb').innerHTML=top.length?top.slice(0,20).map((r,i)=>`<li class="${i?'':'top1'}"><span class="r">${i+1}</span><span class="n">${esc(r.name)} <small>${esc(r.place||'')}</small></span><span class="s">✓ ${r.c}</span></li>`).join(''):'<li class="empty">ಇನ್ನೂ ಯಾರೂ ಇಲ್ಲ</li>';
   $('tot').textContent='ಭಾಗವಹಿಸಿದವರು: '+(B&&S&&B.sid===S.sid?B.total:0)+(B&&B.total>20?' • ಮೊದಲ 20 ಸ್ಥಾನಗಳು':'');return;
