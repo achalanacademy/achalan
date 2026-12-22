@@ -43,7 +43,7 @@ td.r{color:var(--gold);font-weight:bold;width:40px}
 <h1>🏆 ಅಚಲನ್ ಲೈವ್ ರಸಪ್ರಶ್ನೆ – ನಿಯಂತ್ರಣ ಪುಟ</h1>
 <div class="card" id="login"><h2>PIN ನಮೂದಿಸಿ</h2><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Settings ಹಾಳೆಯ PIN"><button class="main" id="go">ಪ್ರವೇಶಿಸಿ</button><p class="err" id="lerr"></p></div>
 <div id="app" class="hide">
- <div class="card"><div class="row" style="justify-content:space-between"><div class="st" id="st">…</div><div class="row"><button class="main" id="next">ಮುಂದಿನ ಪ್ರಶ್ನೆ ▶</button><button id="close">ಸಮಯ ಮುಗಿಸಿ – ಉತ್ತರ ತೋರಿಸಿ</button><button id="screen">ಲೀಡರ್‌ಬೋರ್ಡ್ ಪರದೆ</button><button class="main" id="rsbtn">📺 ಫಲಿತಾಂಶ ಪರದೆ (ಲೈವ್‌ಗೆ)</button><button id="end">🌟 ತರಗತಿ ಮುಗಿಸಿ – ಪಟ್ಟ ನೀಡಿ</button><button class="red" id="new">ಹೊಸ ರಸಪ್ರಶ್ನೆ ಆರಂಭಿಸಿ</button></div></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><div class="st" id="st">…</div><div class="row"><button class="main" id="next">ಮುಂದಿನ ಪ್ರಶ್ನೆ ▶</button><button id="close">ಸಮಯ ಮುಗಿಸಿ – ಉತ್ತರ ತೋರಿಸಿ</button><button id="screen">ಲೀಡರ್‌ಬೋರ್ಡ್ ಪರದೆ</button><button class="main" id="rsbtn">📺 ಫಲಿತಾಂಶ ಪರದೆ (ಲೈವ್‌ಗೆ)</button><button id="end">🌟 ತರಗತಿ ಮುಗಿಸಿ – ಪಟ್ಟ ನೀಡಿ</button><button id="chat">💬 ಚಾಟ್ ಪುಟ</button><button class="red" id="new">ಹೊಸ ರಸಪ್ರಶ್ನೆ ಆರಂಭಿಸಿ</button></div></div>
  <div id="cur" class="mut"></div></div>
  <div class="cols">
   <div class="card"><h2>ಹೊಸ ಪ್ರಶ್ನೆ ಕೇಳಿ</h2>
@@ -101,6 +101,7 @@ function draw(){
 async function act(o,confirmMsg){if(confirmMsg&&!confirm(confirmMsg))return;try{const r=await post(o);if(r.error)$('err').textContent='ದೋಷ: '+r.error;}catch(e){$('err').textContent=e.message}load()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='go'){PIN=$('pin').value.trim();sessionStorage.setItem('lqpin',PIN);$('lerr').textContent='';return load()}
+  if(b.id==='chat'){window.open('chat.html','achalan-chat','width=460,height=760');return}
   if(b.id==='close')return act({a:'close'});
   if(b.id==='next'){const s=D.full||{},Q=D.questions||[];if(!Q.length){$('err').textContent='Questions ಹಾಳೆಯಲ್ಲಿ ಪ್ರಶ್ನೆಗಳಿಲ್ಲ';return}
     const i=Q.findIndex(q=>q.id===s.qid),nx=Q[i+1]||(i<0?Q[0]:null);if(!nx){$('err').textContent='ಎಲ್ಲಾ ಪ್ರಶ್ನೆಗಳು ಮುಗಿದಿವೆ';return}

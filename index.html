@@ -264,7 +264,7 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
 .vidle.on{display:flex}#vlivewrap.off{display:none}
 @media (min-width:900px){.livezone{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:14px;align-items:start}
 .livezone>#vlivewrap,.livezone>#vidle{grid-column:1;grid-row:1}
-.livezone>#lq{grid-column:2;grid-row:1;margin:6px 0;max-height:calc(100vh - var(--hh,116px) - 24px);overflow:auto;position:sticky;top:calc(var(--hh,116px) + 12px)}}
+.livezone>#side{grid-column:2;grid-row:1;margin:6px 0;max-height:calc(100vh - var(--hh,116px) - 24px);overflow:auto;position:sticky;top:calc(var(--hh,116px) + 12px)}}
 @media (max-width:720px){#vlivewrap.stick{position:sticky;top:var(--hh,116px);z-index:4;background:var(--bg);padding:6px 0 8px;margin:0 -2px;box-shadow:0 8px 14px rgba(0,0,0,.45)}}
 .vbar{margin:8px 0 0}
 .vbar button{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--gold);background:var(--s2);color:var(--gold);font:inherit;font-size:16px;cursor:pointer}
@@ -276,17 +276,17 @@ html.bigon{overflow:hidden}
 .livezone.big .vframe{grid-area:1/1;border:0;border-radius:0;width:min(100%,calc(55vh*16/9));justify-self:center}
 .livezone.big .vbar{grid-area:2/1;margin:0 8px}
 .livezone.big .vbar button{min-height:44px;font-size:15px}
-.livezone.big>#lq{grid-area:3/1;position:static;margin:0 8px 8px;max-height:calc(100% - 8px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
+.livezone.big>#side{grid-area:3/1;position:static;margin:0 8px 8px;max-height:calc(100% - 8px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
 @media (orientation:landscape){
 .livezone.big{grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(220px,27vw,400px)}
 .livezone.big .vframe{grid-area:1/1/3/2;align-self:center;width:min(100%,calc(100vh*16/9))}
 .livezone.big .vbar{grid-area:1/2;margin:8px 8px 0 0}
-.livezone.big>#lq{grid-area:2/2;margin:0 8px 8px 0}}
-@media (orientation:landscape) and (max-height:480px){.livezone.big>#lq{padding:8px 10px}
-.livezone.big>#lq>h3:first-child{display:none}
-.livezone.big>#lq .meta .btn2{min-height:34px;padding:0 8px;font-size:12px}
-.livezone.big>#lq .qhint{margin:2px 0;font-size:13px;line-height:1.35}
-.livezone.big>#lq .msg{margin-top:6px;padding:8px 10px;font-size:15px}}
+.livezone.big>#side{grid-area:2/2;margin:0 8px 8px 0}}
+@media (orientation:landscape) and (max-height:480px){.livezone.big #lq{padding:8px 10px}
+.livezone.big #lq>h3:first-child{display:none}
+.livezone.big #lq .meta .btn2{min-height:34px;padding:0 8px;font-size:12px}
+.livezone.big #lq .qhint{margin:2px 0;font-size:13px;line-height:1.35}
+.livezone.big #lq .msg{margin-top:6px;padding:8px 10px;font-size:15px}}
 .lq{background:var(--s1);border:1px solid var(--gold);border-radius:14px;padding:14px;margin:14px 0}
 .lq h3{margin:0 0 8px;color:var(--gold);font-size:19px}
 .lq input{width:100%;box-sizing:border-box;min-height:48px;margin:6px 0;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:#fff;font:inherit;font-size:17px}
@@ -321,14 +321,43 @@ html.bigon{overflow:hidden}
 @media (orientation:landscape) and (max-height:480px){.livezone.big .lflash h3{margin:0 0 2px;font-size:14px;line-height:1.3}
 .livezone.big .lflash .msg{margin:0 0 3px;padding:2px 8px;font-size:12px;line-height:1.4}
 .livezone.big .lflash li{padding:0 4px;font-size:12px;line-height:17px}}
+.lq{margin:0}
+#side{margin:14px 0}
+.ltabs{display:flex;gap:8px;margin-bottom:8px}
+.ltabs button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.ltabs button[aria-selected=true]{border-color:var(--gold);color:var(--gold);font-weight:bold}
+.ltabs b{display:inline-block;min-width:22px;box-sizing:border-box;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;font:bold 14px/22px 'Times New Roman',serif}
+.lc{display:flex;flex-direction:column;padding:10px 12px}
+.lc.hide{display:none}
+.lclog{height:clamp(150px,38vh,340px);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+@media (max-width:720px){.lclog{height:clamp(130px,calc(100dvh - var(--hh,116px) - 56.25vw - 270px),340px)}}
+.lclog p{margin:0 0 8px;font-size:16px;line-height:1.45}
+.lclog p b{color:var(--gold);margin-right:6px}
+.lclog p small{color:var(--mut)}
+.lclog p.me b{color:#8fd3ff}
+.lclog p.t{padding:7px 10px;border-radius:10px;background:#3a3420;border-left:4px solid var(--gold)}
+.lclog p.off{opacity:.55}
+.lclog .none{color:var(--mut)}
+.lcnote{margin:6px 0 0;color:var(--mut);font-size:14px;line-height:1.4}
+.lcnote.warn{color:#ffb3b6}
+.lc form{display:flex;gap:8px;margin-top:6px}
+.lc form input{flex:1;min-width:0;margin:0}
+.lc form button{min-width:64px;min-height:48px;border:0;border-radius:10px;background:var(--gold);color:#0b1630;font:inherit;font-weight:bold;cursor:pointer}
+.lc form :disabled{opacity:.5}
+.livezone.big #side.chat{height:calc(100% - 8px);display:flex;flex-direction:column;overflow:hidden}
+.livezone.big #side.chat .lc{flex:1;min-height:0;box-sizing:border-box}
+.livezone.big .lclog{flex:1;height:auto;min-height:0}
+@media (orientation:landscape) and (max-height:480px){.livezone.big .ltabs{margin-bottom:5px;gap:5px}.livezone.big .ltabs button{min-height:38px;font-size:14px}
+.livezone.big .lc{padding:6px 8px}.livezone.big .lclog p{font-size:14px;margin-bottom:5px}.livezone.big .lcnote{font-size:12px;margin-top:3px}
+.livezone.big .lc form input,.livezone.big .lc form button{min-height:42px}.livezone.big .lc form input{font-size:16px}}
 .lq .tag{display:inline-block;border:1px solid var(--gold);border-radius:999px;padding:1px 9px;color:var(--gold);white-space:nowrap}
 .lq .star{margin:10px 0;padding:14px 12px;border:2px solid var(--gold);border-radius:14px;background:#3a3420;text-align:center;font-size:16px;line-height:1.5}
 .lq .star i{display:block;font-style:normal;font-size:40px;line-height:1.2}
 .lq .star b{display:block;color:var(--gold);font-size:24px}
-@media (orientation:landscape) and (max-height:480px){.livezone.big>#lq .star{margin:6px 0;padding:6px 8px;font-size:13px}
-.livezone.big>#lq .star i{display:inline;font-size:20px}.livezone.big>#lq .star b{display:inline;font-size:17px}
-.livezone.big>#lq .star span{display:block}
-.livezone.big>#lq .pb{margin:4px 0;font-size:12.5px}.livezone.big>#lq button.pr{min-height:40px}.livezone.big>#lq .ax span:nth-child(even){display:none}}
+@media (orientation:landscape) and (max-height:480px){.livezone.big #lq .star{margin:6px 0;padding:6px 8px;font-size:13px}
+.livezone.big #lq .star i{display:inline;font-size:20px}.livezone.big #lq .star b{display:inline;font-size:17px}
+.livezone.big #lq .star span{display:block}
+.livezone.big #lq .pb{margin:4px 0;font-size:12.5px}.livezone.big #lq button.pr{min-height:40px}.livezone.big #lq .ax span:nth-child(even){display:none}}
 .live{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:6px}
 </style>
 <main id="v-vid" class="wrap hide">
@@ -340,7 +369,12 @@ html.bigon{overflow:hidden}
     <div class="livezone" id="livezone">
     <div class="vlivewrap" id="vlivewrap"><div class="vframe" id="vlive"></div><div class="vbar"><button id="vbig" aria-pressed="false">⛶ ದೊಡ್ಡ ಪರದೆ (ವಿಡಿಯೋ + ರಸಪ್ರಶ್ನೆ)</button></div></div>
     <div class="vidle" id="vidle"><b>ಈಗ ನೇರ ತರಗತಿ ಇಲ್ಲ</b><span>ಲೈವ್ ಆರಂಭವಾದಾಗ ಇಲ್ಲೇ ತಾನಾಗಿಯೇ ಕಾಣುತ್ತದೆ.</span><button id="vlivetry">ಲೈವ್ ಶುರುವಾಗಿದ್ದರೆ ಇಲ್ಲಿ ಒತ್ತಿ ▶</button></div>
+    <div id="side">
+    <div class="ltabs hide" id="ltabs" role="tablist"><button role="tab" id="lt-q" aria-controls="lq" aria-selected="true">🏆 ರಸಪ್ರಶ್ನೆ</button><button role="tab" id="lt-c" aria-controls="lc" aria-selected="false">💬 ಚಾಟ್ <b class="hide" id="lc-new"></b></button></div>
     <section class="lq hide" id="lq" aria-live="polite"></section>
+    <section class="lq lc hide" id="lc"><div class="lclog" id="lc-log" role="log"></div><p class="lcnote" id="lc-note"></p>
+      <form id="lc-form"><input id="lc-x" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="ಸಂದೇಶ ಬರೆಯಿರಿ…" aria-label="ಸಂದೇಶ"><button id="lc-send">ಕಳುಹಿಸಿ</button></form></section>
+    </div>
     </div>
     <h3>ಎಲ್ಲಾ ವಿಡಿಯೋಗಳು</h3>
     <div class="vframe" id="vall"></div>
@@ -589,9 +623,9 @@ function drawCA(){
 
 $('dn').addEventListener('toggle',()=>{const f=$('dnf');if($('dn').open&&!f.src)f.src='https://drive.google.com/embeddedfolderview?id=1Roj65hmhVKilLCWPGvCtmzqgyjF8f0Cq#list'});
 let VLFORCE=false;
-function vliveSet(){const on=VLFORCE||LIVE.yt||LIVE.quiz||BIG;$('vidle').classList.toggle('on',!on);$('vlivewrap').classList.toggle('off',!on);
+function vliveSet(){const on=VLFORCE||LIVE.yt||LIVE.quiz||LC.on||BIG;$('vidle').classList.toggle('on',!on);$('vlivewrap').classList.toggle('off',!on);
   if(on&&navigator.onLine)frame($('vlive'),'https://www.youtube.com/embed/live_stream?channel='+YT+'&autoplay=0&fs=0&playsinline=1','ಅಚಲನ್ ನೇರ ತರಗತಿ',true);
-  $('vlivewrap').classList.toggle('stick',on&&!$('lq').classList.contains('hide'));
+  $('vlivewrap').classList.toggle('stick',on&&!!QURL);
   document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px')}
 $('vlivetry').addEventListener('click',()=>{VLFORCE=true;vliveSet()});
 window.addEventListener('resize',()=>document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px'));
@@ -603,7 +637,7 @@ function bigSet(on){
   if(on===BIG)return;BIG=on;
   $('livezone').classList.toggle('big',on);document.documentElement.classList.toggle('bigon',on);
   $('vbig').textContent=on?'✕ ಚಿಕ್ಕದು ಮಾಡಿ':'⛶ ದೊಡ್ಡ ಪರದೆ (ವಿಡಿಯೋ + ರಸಪ್ರಶ್ನೆ)';$('vbig').setAttribute('aria-pressed',on);
-  $('lq').scrollTop=0;vliveSet();
+  $('side').scrollTop=0;vliveSet();
   if(!on)$('livezone').scrollIntoView({block:'center'});
 }
 async function bigOpen(){
@@ -670,19 +704,19 @@ const lqOn=()=>QURL&&!$('v-vid').classList.contains('hide')&&!document.hidden;
 const pl=()=>store.player;
 function lqStart(){
   if(!QURL)return;
-  $('lq').classList.remove('hide');
+  lcTab(LC.tab);
   lqDraw();lqPoll();
 }
 function lqSchedule(){clearTimeout(LQ.timer);LQ.timer=setTimeout(lqPoll,4000+Math.random()*2500)}
 async function lqPoll(){
   if(!lqOn())return;
-  try{const s=await getJ(QURL+'?a=state');LQ.err='';
+  try{const s=await getJ(QURL+'?a=state&ch='+LC.last);LQ.err='';lcGot(s);
     if(s.status==='open'&&!LQ.t0[s.sid+'|'+s.qid])LQ.t0[s.sid+'|'+s.qid]=Date.now();
     const was=String(LQ.live.n);lqLive(lqKey(s),s.live);
     const ch=!LQ.s||(String(LQ.live.n)!==was&&(myAns(s)||lqOver(LQ.s)))||LQ.s.qid!==s.qid||LQ.s.status!==s.status||LQ.s.sid!==s.sid||!!LQ.s.ended!==!!s.ended||String(LQ.s.poll)!==String(s.poll);s.end=Date.now()+(s.left||0)*1000;LQ.s=s;
     if(s.status==='closed'&&myAns(s))lqMark(s,myAns(s)===s.ans);
     if(s.status==='closed'&&LQ.lbKey!==s.sid+'|'+s.qid){LQ.lbKey=lqKey(s);if(LQ.t0[lqKey(s)])setTimeout(lqFlash,1500+Math.random()*1000,lqKey(s));else lqBoard()}
-    if(ch){lqDraw();if(BIG)$('lq').scrollTop=0}
+    if(ch){lqDraw();if(BIG)$('side').scrollTop=0}
     if(s.status==='open'&&Date.now()-LQ.lbAt>9000){LQ.lbAt=Date.now();lqBoard()}
     if(s.status==='open'&&!LIVE.quiz){LIVE.quiz=true;vliveSet()}
   }catch(e){LQ.err='ಸಂಪರ್ಕ ಸಿಗುತ್ತಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ…';lqDraw()}
@@ -699,7 +733,7 @@ async function lqFlash(k){
   await lqBoard();
   const b=LQ.lb&&LQ.lb.board;
   if(!now()||!pl()||!b||b.sid!==LQ.s.sid||!(b.top||[]).length)return;
-  LQ.flash=k;lqDraw();$('lq').scrollTop=0;
+  LQ.flash=k;lqDraw();$('side').scrollTop=0;
   setTimeout(()=>{if(LQ.flash===k){LQ.flash='';if(now())lqDraw()}},LQFLASH);
 }
 const myAns=s=>(store.qa||{})[s.sid+'|'+s.qid];
@@ -808,8 +842,59 @@ document.addEventListener('click',e=>{
     if(!n){$('lq-name').focus();return}
     LQ.ask={name:n,place:pc};lqDraw();return}
   if(b.id==='lq-no'){const q=LQ.ask;LQ.ask=null;lqDraw();$('lq-name').value=q.name;$('lq-place').value=q.place;$('lq-name').focus();return}
-  if(b.id==='lq-yes'&&LQ.ask){store.lqpid=store.lqpid||(Date.now().toString(36)+Math.random().toString(36).slice(2,8));store.player={pid:store.lqpid,...LQ.ask};LQ.ask=null;save();lqDraw();return}
+  if(b.id==='lq-yes'&&LQ.ask){store.lqpid=store.lqpid||(Date.now().toString(36)+Math.random().toString(36).slice(2,8));store.player={pid:store.lqpid,...LQ.ask};LQ.ask=null;save();lqDraw();lcDraw();return}
 });
+
+/* ---------- live chat ----------
+   New messages arrive with the quiz poll (state&ch=last id), so the chat adds no requests of its own. A script without chat
+   sends no s.chat and then nothing here is shown. The box is a tab beside the quiz; a new question always brings the quiz to the front.
+   Unless the teacher opens the chat to all, a student gets only the teacher's messages, and their own stay on this phone. */
+let LC={on:false,all:false,last:0,m:[],tab:'q',unread:0,open:false,busy:false,err:'',seen:''};
+const LCERR={link:'ಲಿಂಕ್ ಕಳುಹಿಸಲು ಆಗುವುದಿಲ್ಲ.',fast:'ಸ್ವಲ್ಪ ತಡೆದು ಮತ್ತೆ ಕಳುಹಿಸಿ.',question:'ಪ್ರಶ್ನೆ ಮುಗಿದ ಮೇಲೆ ಕಳುಹಿಸಿ.',off:'ಚಾಟ್ ಮುಚ್ಚಿದೆ.',blocked:'ನಿಮಗೆ ಚಾಟ್‌ನಲ್ಲಿ ಬರೆಯಲು ಅವಕಾಶವಿಲ್ಲ.'};
+function lcTab(t){
+  LC.tab=t=LC.on?t:'q';if(t==='c')LC.unread=0;
+  $('lq').classList.toggle('hide',t==='c');$('lc').classList.toggle('hide',t!=='c');$('side').classList.toggle('chat',t==='c');
+  $('lt-q').setAttribute('aria-selected',t==='q');$('lt-c').setAttribute('aria-selected',t==='c');
+  $('ltabs').classList.toggle('hide',!LC.on);
+  $('side').scrollTop=0;lcDraw();if(t==='c')$('lc-log').scrollTop=1e6;
+}
+function lcGot(s){
+  const c=s.chat||{on:false},was=LC.on,q=s.status==='open'?lqKey(s):'';
+  LC.on=!!c.on;LC.open=!!q;
+  if(c.on){
+    LC.all=c.all;
+    const have=new Set(LC.m.map(k=>k.id)),add=c.m.filter(k=>!have.has(k.id)),dead=new Set(c.d);
+    LC.m=LC.m.concat(add).filter(k=>!dead.has(k.id)).slice(-80);
+    c.m.forEach(k=>LC.last=Math.max(LC.last,k.id));
+    if(LC.tab!=='c'&&was)LC.unread+=add.length;
+  }else if(was){LC.m=[];LC.unread=0}
+  if(q&&q!==LC.seen){LC.seen=q;if(LC.tab==='c'){lcTab('q');$('lc-x').blur()}}
+  if(was!==LC.on){lcTab(LC.tab);vliveSet()}else lcDraw();
+}
+function lcDraw(){
+  const n=$('lc-new');n.textContent=LC.unread>99?'99+':LC.unread;n.classList.toggle('hide',!LC.unread);
+  if(LC.tab!=='c')return;
+  const log=$('lc-log'),end=log.scrollHeight-log.scrollTop-log.clientHeight<60,p=pl();
+  const h=LC.m.length?LC.m.map(k=>`<p class="${k.t?'t':k.me?'me':''}${k.wait?' off':''}"><b>${k.t?'👨‍🏫 ಶಿಕ್ಷಕರು':esc(k.n)}</b>${k.p&&!k.me?`<small>${esc(k.p)}</small> `:''}${esc(k.x)}</p>`).join('')
+    :'<p class="none">ಇನ್ನೂ ಸಂದೇಶಗಳಿಲ್ಲ. ನಿಮ್ಮ ಸಂದೇಹವನ್ನು ಶಿಕ್ಷಕರಿಗೆ ಬರೆಯಿರಿ.</p>';
+  if(log.innerHTML!==h&&LC.html!==h){LC.html=h;log.innerHTML=h;if(end)log.scrollTop=1e6}
+  const note=$('lc-note');note.classList.toggle('warn',!!LC.err);
+  note.textContent=LC.err||(!p?'ಸಂದೇಶ ಬರೆಯಲು ಮೊದಲು "ರಸಪ್ರಶ್ನೆ" ಒತ್ತಿ ನಿಮ್ಮ ಹೆಸರು ಹಾಕಿ ಸೇರಿ.':LC.open?'ಪ್ರಶ್ನೆ ನಡೆಯುತ್ತಿದೆ. ಉತ್ತರ ತೋರಿಸಿದ ಮೇಲೆ ಸಂದೇಶ ಕಳುಹಿಸಬಹುದು.'
+    :LC.all?'ಸಂದೇಶ ಎಲ್ಲರಿಗೂ ಕಾಣುತ್ತದೆ. ಫೋನ್ ನಂಬರ್ ಬರೆಯಬೇಡಿ.':'ನಿಮ್ಮ ಸಂದೇಶ ಶಿಕ್ಷಕರಿಗೆ ಮಾತ್ರ ಕಾಣುತ್ತದೆ.');
+  $('lc-x').disabled=!p;$('lc-send').disabled=!p||LC.open||LC.busy;
+}
+async function lcSend(){
+  const x=$('lc-x').value.trim(),p=pl();if(!x||!p||LC.open||LC.busy)return;
+  const k={id:'w',n:p.name,x,me:1,wait:1};
+  LC.busy=true;LC.err='';LC.m.push(k);$('lc-x').value='';lcDraw();$('lc-log').scrollTop=1e6;
+  let r;try{r=await fetch(QURL,{method:'POST',body:JSON.stringify({a:'chat',pid:p.pid,name:p.name,place:p.place,x,all:LC.all})}).then(r=>r.json())}catch(e){r={error:'net'}}
+  LC.busy=false;
+  if(r.ok){LC.m=LC.m.filter(o=>o===k||o.id!==r.id);k.id=r.id;k.wait=0} /* a poll may have brought it back already */
+  else{LC.m=LC.m.filter(o=>o!==k);if(!$('lc-x').value)$('lc-x').value=x;LC.err=LCERR[r.error]||'ಸಂದೇಶ ಹೋಗಲಿಲ್ಲ, ಮತ್ತೆ ಕಳುಹಿಸಿ.';setTimeout(()=>{LC.err='';lcDraw()},4000)}
+  lcDraw();
+}
+$('lc-form').addEventListener('submit',e=>{e.preventDefault();lcSend()});
+$('lt-q').addEventListener('click',()=>lcTab('q'));$('lt-c').addEventListener('click',()=>lcTab('c'));
 
 /* ---------- navigation ---------- */
 function goBack(){
