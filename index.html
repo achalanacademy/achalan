@@ -312,6 +312,23 @@ html.bigon{overflow:hidden}
 .lb td:last-child{text-align:right;white-space:nowrap}
 .lb tr.me td{background:#3a3420}
 .lb small{color:var(--mut)}
+.lq .btn2.wide{width:100%;min-height:48px;margin-top:8px;font-size:16px}
+.lq .nm{font-size:22px;color:#fff;overflow-wrap:anywhere}
+/* ಪ್ರಶ್ನೆ ಮುಗಿದ ಮೇಲೆ ಕೆಲವು ಸೆಕೆಂಡ್ ಬಂದು ಹೋಗುವ ಟಾಪ್ 10 */
+.lflash{animation:lfin .35s ease-out}
+@keyframes lfin{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.lflash{animation:none}}
+.lflash .msg{margin:0 0 6px;padding:7px 10px;font-size:16px}
+.lflash ol{list-style:none;margin:0;padding:0}
+.lflash li{display:flex;align-items:center;gap:8px;padding:4px 6px;border-bottom:1px solid var(--line);font-size:17px;line-height:1.4}
+.lflash li.me{background:#3a3420}
+.lflash li b{width:26px;color:var(--gold);font-family:'Times New Roman',serif}
+.lflash li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lflash li small{color:var(--mut)}
+.lflash li i{font-style:normal;white-space:nowrap}
+@media (orientation:landscape) and (max-height:480px){.livezone.big .lflash h3{margin:0 0 2px;font-size:14px;line-height:1.3}
+.livezone.big .lflash .msg{margin:0 0 3px;padding:2px 8px;font-size:12px;line-height:1.4}
+.livezone.big .lflash li{padding:0 4px;font-size:12px;line-height:17px}}
 .live{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:6px}
 </style>
 <main id="v-vid" class="wrap hide">
@@ -643,7 +660,9 @@ $('vq').addEventListener('input',vdraw);
 
 /* ---------- live quiz + leaderboard ---------- */
 const QURL='https://script.google.com/macros/s/AKfycbymFvpjfIX3Tn7DAw0oGu-p1Hy-auz_CSh-e2RbZ6xAh1tLzrh_SdLQqq_bGmm66mwo/exec'; /* Apps Script Web app URL ಇಲ್ಲಿ */
-let LQ={qr:{},lbAt:0,s:null,t0:{},timer:null,cd:null,lbKey:'',lb:null,busy:false,err:''};
+let LQ={qr:{},lbAt:0,s:null,t0:{},timer:null,cd:null,lbKey:'',lb:null,busy:false,err:'',flash:'',ask:null,z:''};
+const LQFLASH=6000; /* how long the top 10 stays after each question */
+const lqKey=s=>s.sid+'|'+s.qid;
 const lqOn=()=>QURL&&!$('v-vid').classList.contains('hide')&&!document.hidden;
 const pl=()=>store.player;
 function lqStart(){
@@ -656,8 +675,8 @@ async function lqPoll(){
   if(!lqOn())return;
   try{const s=await getJ(QURL+'?a=state');LQ.err='';
     if(s.status==='open'&&!LQ.t0[s.sid+'|'+s.qid])LQ.t0[s.sid+'|'+s.qid]=Date.now();
-    const ch=!LQ.s||LQ.s.qid!==s.qid||LQ.s.status!==s.status||LQ.s.sid!==s.sid;LQ.s=s;
-    if(s.status==='closed'&&LQ.lbKey!==s.sid+'|'+s.qid){LQ.lbKey=s.sid+'|'+s.qid;lqBoard()}
+    const ch=!LQ.s||LQ.s.qid!==s.qid||LQ.s.status!==s.status||LQ.s.sid!==s.sid;s.end=Date.now()+(s.left||0)*1000;LQ.s=s;
+    if(s.status==='closed'&&LQ.lbKey!==s.sid+'|'+s.qid){LQ.lbKey=lqKey(s);if(LQ.t0[lqKey(s)])setTimeout(lqFlash,1500+Math.random()*1000,lqKey(s));else lqBoard()}
     if(ch){lqDraw();if(BIG)$('lq').scrollTop=0}
     if(s.status==='open'&&Date.now()-LQ.lbAt>9000){LQ.lbAt=Date.now();lqBoard()}
     if(s.status==='open'&&!LIVE.quiz){LIVE.quiz=true;vliveSet()}
@@ -667,17 +686,39 @@ async function lqPoll(){
 async function lqBoard(){
   try{const p=pl();LQ.lb=await getJ(QURL+'?a=lb'+(p?'&pid='+encodeURIComponent(p.pid):''));lqDraw()}catch(e){}
 }
+/* Top 10 after a question: wait a moment so the sheet has counted the last answers, show it, then hide it.
+   lqDraw shows it only while that same question is the closed one, so a new question replaces it at once. */
+async function lqFlash(k){
+  const now=()=>LQ.s&&LQ.s.status==='closed'&&lqKey(LQ.s)===k;
+  if(!now())return;
+  await lqBoard();
+  const b=LQ.lb&&LQ.lb.board;
+  if(!now()||!pl()||!b||b.sid!==LQ.s.sid||!(b.top||[]).length)return;
+  LQ.flash=k;lqDraw();$('lq').scrollTop=0;
+  setTimeout(()=>{if(LQ.flash===k){LQ.flash='';if(now())lqDraw()}},LQFLASH);
+}
 const myAns=s=>(store.qa||{})[s.sid+'|'+s.qid];
+function lqTop(s,p){
+  const b=LQ.lb.board,me=LQ.lb.me,mine=myAns(s),ok=mine===s.ans;
+  return `<div class="lflash"><h3>🏆 ಪ್ರಶ್ನೆ ${s.n} ನಂತರ ಟಾಪ್ 10</h3>
+    <p class="msg ${!mine?'':ok?'ok':'bad'}">${!mine?'':ok?'✓ ನಿಮ್ಮ ಉತ್ತರ ಸರಿ • ':'✗ ನಿಮ್ಮ ಉತ್ತರ ತಪ್ಪು • '}ಸರಿ ಉತ್ತರ: (${s.ans})</p>
+    ${me?`<p class="msg">ನಿಮ್ಮ ಸ್ಥಾನ: <b>${me.rank}</b> / ${b.total}</p>`:''}
+    <ol>${b.top.slice(0,10).map((r,i)=>`<li class="${r.pid===p.pid?'me':''}"><b>${i+1}</b><span>${esc(r.name)}${r.place?` <small>${esc(r.place)}</small>`:''}</span><i>✓ ${r.c}</i></li>`).join('')}</ol></div>`;
+}
 function lqDraw(){
   const el=$('lq');if(!el)return;
   clearInterval(LQ.cd);
   const p=pl(),s=LQ.s;
   let h='<h3>🏆 ಲೈವ್ ರಸಪ್ರಶ್ನೆ</h3>';
   if(!p){
+    const q=LQ.ask;if(el.querySelector(q?'#lq-yes':'#lq-name'))return; /* a poll must not wipe what is being typed */
+    if(q){el.innerHTML=h+`<p>ಈ ಹೆಸರು ಸರಿಯೇ?</p><p class="msg"><b class="nm">${esc(q.name)}</b>${q.place?'<br>'+esc(q.place):''}</p><p>ಸೇರಿದ ನಂತರ ಹೆಸರು ಬದಲಿಸಲು ಆಗುವುದಿಲ್ಲ.</p>
+      <button class="btn" id="lq-yes">ಹೌದು, ಸೇರಿ</button><button class="btn2 wide" id="lq-no">ಹೆಸರು ತಿದ್ದಿ</button>`;return}
     el.innerHTML=h+`<p>ನೇರ ತರಗತಿಯ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ ಲೀಡರ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಸ್ಥಾನ ಪಡೆಯಿರಿ. ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಊರು ಲೀಡರ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಎಲ್ಲರಿಗೂ ಕಾಣುತ್ತದೆ.</p>
       <input id="lq-name" maxlength="24" placeholder="ನಿಮ್ಮ ಹೆಸರು" aria-label="ನಿಮ್ಮ ಹೆಸರು"><input id="lq-place" maxlength="24" placeholder="ಊರು (ಐಚ್ಛಿಕ)" aria-label="ಊರು">
       <button class="btn" id="lq-join">ಸೇರಿ</button>`;return}
-  h+=`<div class="meta"><span>👤 ${esc(p.name)}${p.place?' • '+esc(p.place):''}</span><button class="btn2" id="lq-edit">ಹೆಸರು ಬದಲಿಸಿ</button></div>`;
+  if(s&&s.status==='closed'&&LQ.flash===lqKey(s)){el.innerHTML=lqTop(s,p);return}
+  h+=`<div class="meta"><span>👤 ${esc(p.name)}${p.place?' • '+esc(p.place):''}</span></div>`;
   if(LQ.err)h+=`<p class="msg">${LQ.err}</p>`;
   if(!s){el.innerHTML=h+'<p class="msg">ಲೋಡ್ ಆಗುತ್ತಿದೆ…</p>';return}
   if(s.status==='idle'||!s.qid){h+='<p class="msg">ಮುಂದಿನ ಪ್ರಶ್ನೆಗಾಗಿ ಕಾಯಿರಿ… ನೇರ ತರಗತಿಯಲ್ಲಿ ಪ್ರಶ್ನೆ ಬಂದ ಕೂಡಲೇ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>'}
@@ -704,7 +745,7 @@ function lqDraw(){
     h+='<table class="lb">'+b.top.slice(0,10).map((r,i)=>`<tr class="${r.pid===p.pid?'me':''}"><td>${i+1}</td><td>${esc(r.name)}${r.place?`<br><small>${esc(r.place)}</small>`:''}</td><td>✓ ${r.c}<br><small>${r.t} ಸೆ</small></td></tr>`).join('')+'</table>';
   }
   el.innerHTML=h;
-  if(s&&s.status==='open'){const end=Date.now()+s.left*1000;const tk=()=>{const l=Math.max(0,Math.round((end-Date.now())/1000));const t=$('lq-left');if(t)t.textContent=l?'⏱ '+l+' ಸೆ':'ಸಮಯ ಮುಗಿದಿದೆ';if(!l)clearInterval(LQ.cd)};tk();LQ.cd=setInterval(tk,1000)}
+  if(s&&s.status==='open'){const tk=()=>{const l=Math.max(0,Math.round((s.end-Date.now())/1000));const t=$('lq-left');if(t)t.textContent=l?'⏱ '+l+' ಸೆ':'ಸಮಯ ಮುಗಿದಿದೆ';if(!l){clearInterval(LQ.cd);if(LQ.z!==lqKey(s)){LQ.z=lqKey(s);clearTimeout(LQ.timer);LQ.timer=setTimeout(lqPoll,1000+Math.random()*1500)}}};LQ.cd=setInterval(tk,1000);tk()}
 }
 async function lqAnswer(k){
   const s=LQ.s,p=pl();if(!s||!p||s.status!=='open'||myAns(s)||LQ.busy)return;
@@ -723,8 +764,9 @@ document.addEventListener('click',e=>{
   if(b.dataset.lq)return lqAnswer(+b.dataset.lq);
   if(b.id==='lq-join'){const n=$('lq-name').value.trim().slice(0,24),pc=$('lq-place').value.trim().slice(0,24);
     if(!n){$('lq-name').focus();return}
-    store.lqpid=store.lqpid||(Date.now().toString(36)+Math.random().toString(36).slice(2,8));store.player={pid:store.lqpid,name:n,place:pc};save();lqDraw();return}
-  if(b.id==='lq-edit'){const old=pl();store.lqpid=store.lqpid||old.pid;store.player=null;lqDraw();$('lq-name').value=old.name;$('lq-place').value=old.place||'';return}
+    LQ.ask={name:n,place:pc};lqDraw();return}
+  if(b.id==='lq-no'){const q=LQ.ask;LQ.ask=null;lqDraw();$('lq-name').value=q.name;$('lq-place').value=q.place;$('lq-name').focus();return}
+  if(b.id==='lq-yes'&&LQ.ask){store.lqpid=store.lqpid||(Date.now().toString(36)+Math.random().toString(36).slice(2,8));store.player={pid:store.lqpid,...LQ.ask};LQ.ask=null;save();lqDraw();return}
 });
 
 /* ---------- navigation ---------- */
