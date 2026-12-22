@@ -9,7 +9,7 @@ function Shot($n) { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-
 function Go($n, $wait) { Set-Content $slide $n; Start-Sleep -Milliseconds $wait }
 Start-Process python -ArgumentList "`"$here\mock_server.py`" `"$log`"" -NoNewWindow
 Start-Process powershell -ArgumentList "-NoProfile -STA -ExecutionPolicy Bypass -File `"$here\fake_ppt.ps1`" -SlideFile `"$slide`"" -NoNewWindow
-Start-Sleep 6
+Start-Sleep 12
 $a = [Runtime.InteropServices.Marshal]::GetActiveObject('PowerPoint.Application')
 "fake slide show windows: $($a.SlideShowWindows.Count)"; 
 Set-Content $slide 2; $w = $a.SlideShowWindows.Item(1); "slide $($w.View.Slide.SlideID) of $($w.Presentation.Name), $(@($w.View.Slide.Shapes).Count) shapes"; Set-Content $slide 0
