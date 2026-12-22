@@ -266,6 +266,29 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
 .livezone>#vlivewrap,.livezone>#vidle{grid-column:1;grid-row:1}
 .livezone>#lq{grid-column:2;grid-row:1;margin:6px 0;max-height:calc(100vh - var(--hh,116px) - 24px);overflow:auto;position:sticky;top:calc(var(--hh,116px) + 12px)}}
 @media (max-width:720px){#vlivewrap.stick{position:sticky;top:var(--hh,116px);z-index:4;background:var(--bg);padding:6px 0 8px;margin:0 -2px;box-shadow:0 8px 14px rgba(0,0,0,.45)}}
+.vbar{margin:8px 0 0}
+.vbar button{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--gold);background:var(--s2);color:var(--gold);font:inherit;font-size:16px;cursor:pointer}
+/* ದೊಡ್ಡ ಪರದೆ: ವಿಡಿಯೋ ಮತ್ತು ರಸಪ್ರಶ್ನೆ ಅಕ್ಕಪಕ್ಕ (ಅಡ್ಡ) ಅಥವಾ ಮೇಲೆ-ಕೆಳಗೆ (ಲಂಬ); ಪ್ಲೇಯರ್ ಮೇಲೆ ಏನೂ ಬರುವುದಿಲ್ಲ */
+html.bigon{overflow:hidden}
+.livezone.big{position:fixed;inset:0;z-index:50;display:grid;gap:8px;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);align-items:start;box-sizing:border-box;width:100%;height:100vh;height:100dvh;background:var(--bg);overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.livezone.big>#vlivewrap{display:contents}
+.livezone.big .vframe{grid-area:1/1;border:0;border-radius:0;width:min(100%,calc(55vh*16/9));justify-self:center}
+.livezone.big .vbar{grid-area:2/1;margin:0 8px}
+.livezone.big .vbar button{min-height:44px;font-size:15px}
+.livezone.big>#lq{grid-area:3/1;position:static;margin:0 8px 8px;max-height:calc(100% - 8px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
+@media (orientation:landscape){
+.livezone.big{grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(220px,27vw,400px)}
+.livezone.big .vframe{grid-area:1/1/3/2;align-self:center;width:min(100%,calc(100vh*16/9))}
+.livezone.big .vbar{grid-area:1/2;margin:8px 8px 0 0}
+.livezone.big>#lq{grid-area:2/2;margin:0 8px 8px 0}}
+@media (orientation:landscape) and (max-height:480px){.livezone.big>#lq{padding:8px 10px}
+.livezone.big>#lq>h3:first-child{display:none}
+.livezone.big>#lq .meta .btn2{min-height:34px;padding:0 8px;font-size:12px}
+.livezone.big>#lq .qhint{margin:2px 0;font-size:13px;line-height:1.35}
+.livezone.big>#lq .lgrid{gap:8px;margin:6px 0}
+.livezone.big>#lq .lgrid .lo{min-height:58px}
+.livezone.big>#lq .msg{margin-top:6px;padding:8px 10px;font-size:15px}}
 .lq{background:var(--s1);border:1px solid var(--gold);border-radius:14px;padding:14px;margin:14px 0}
 .lq h3{margin:0 0 8px;color:var(--gold);font-size:19px}
 .lq input{width:100%;box-sizing:border-box;min-height:48px;margin:6px 0;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:#fff;font:inherit;font-size:17px}
@@ -289,6 +312,23 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
 .lb td:last-child{text-align:right;white-space:nowrap}
 .lb tr.me td{background:#3a3420}
 .lb small{color:var(--mut)}
+.lq .btn2.wide{width:100%;min-height:48px;margin-top:8px;font-size:16px}
+.lq .nm{font-size:22px;color:#fff;overflow-wrap:anywhere}
+/* ಪ್ರಶ್ನೆ ಮುಗಿದ ಮೇಲೆ ಕೆಲವು ಸೆಕೆಂಡ್ ಬಂದು ಹೋಗುವ ಟಾಪ್ 10 */
+.lflash{animation:lfin .35s ease-out}
+@keyframes lfin{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.lflash{animation:none}}
+.lflash .msg{margin:0 0 6px;padding:7px 10px;font-size:16px}
+.lflash ol{list-style:none;margin:0;padding:0}
+.lflash li{display:flex;align-items:center;gap:8px;padding:4px 6px;border-bottom:1px solid var(--line);font-size:17px;line-height:1.4}
+.lflash li.me{background:#3a3420}
+.lflash li b{width:26px;color:var(--gold);font-family:'Times New Roman',serif}
+.lflash li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lflash li small{color:var(--mut)}
+.lflash li i{font-style:normal;white-space:nowrap}
+@media (orientation:landscape) and (max-height:480px){.livezone.big .lflash h3{margin:0 0 2px;font-size:14px;line-height:1.3}
+.livezone.big .lflash .msg{margin:0 0 3px;padding:2px 8px;font-size:12px;line-height:1.4}
+.livezone.big .lflash li{padding:0 4px;font-size:12px;line-height:17px}}
 .live{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:6px}
 </style>
 <main id="v-vid" class="wrap hide">
@@ -297,8 +337,8 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
     <p class="sub">ಅಚಲನ್ YouTube ಚಾನೆಲ್‌ನ ನೇರ ಮತ್ತು ಹಳೆಯ ತರಗತಿಗಳು. ವೀಕ್ಷಿಸಲು ಇಂಟರ್ನೆಟ್ ಬೇಕು.</p>
     <p class="vnote hide" id="voff">ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಇಲ್ಲ. ಸಂಪರ್ಕ ಬಂದ ನಂತರ ಮತ್ತೆ ತೆರೆಯಿರಿ.</p>
     <h3><span class="live"></span>ನೇರ ತರಗತಿ</h3>
-    <div class="livezone">
-    <div class="vlivewrap" id="vlivewrap"><div class="vframe" id="vlive"></div></div>
+    <div class="livezone" id="livezone">
+    <div class="vlivewrap" id="vlivewrap"><div class="vframe" id="vlive"></div><div class="vbar"><button id="vbig" aria-pressed="false">⛶ ದೊಡ್ಡ ಪರದೆ (ವಿಡಿಯೋ + ರಸಪ್ರಶ್ನೆ)</button></div></div>
     <div class="vidle" id="vidle"><b>ಈಗ ನೇರ ತರಗತಿ ಇಲ್ಲ</b><span>ಲೈವ್ ಆರಂಭವಾದಾಗ ಇಲ್ಲೇ ತಾನಾಗಿಯೇ ಕಾಣುತ್ತದೆ.</span><button id="vlivetry">ಲೈವ್ ಶುರುವಾಗಿದ್ದರೆ ಇಲ್ಲಿ ಒತ್ತಿ ▶</button></div>
     <section class="lq hide" id="lq" aria-live="polite"></section>
     </div>
@@ -548,12 +588,32 @@ function drawCA(){
 
 $('dn').addEventListener('toggle',()=>{const f=$('dnf');if($('dn').open&&!f.src)f.src='https://drive.google.com/embeddedfolderview?id=1Roj65hmhVKilLCWPGvCtmzqgyjF8f0Cq#list'});
 let VLFORCE=false;
-function vliveSet(){const on=VLFORCE||LIVE.yt||LIVE.quiz;$('vidle').classList.toggle('on',!on);$('vlivewrap').classList.toggle('off',!on);
-  if(on&&navigator.onLine)frame($('vlive'),'https://www.youtube.com/embed/live_stream?channel='+YT+'&autoplay=0','ಅಚಲನ್ ನೇರ ತರಗತಿ');
+function vliveSet(){const on=VLFORCE||LIVE.yt||LIVE.quiz||BIG;$('vidle').classList.toggle('on',!on);$('vlivewrap').classList.toggle('off',!on);
+  if(on&&navigator.onLine)frame($('vlive'),'https://www.youtube.com/embed/live_stream?channel='+YT+'&autoplay=0&fs=0&playsinline=1','ಅಚಲನ್ ನೇರ ತರಗತಿ',true);
   $('vlivewrap').classList.toggle('stick',on&&!$('lq').classList.contains('hide'));
   document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px')}
 $('vlivetry').addEventListener('click',()=>{VLFORCE=true;vliveSet()});
 window.addEventListener('resize',()=>document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px'));
+/* ---------- big screen: live video + quiz together ----------
+   YouTube's own full screen shows only the player, so the live player hides that button (fs=0) and we enlarge
+   #livezone instead. Where the Fullscreen API is missing (iPhone), the .big class alone fills the window. */
+let BIG=false;
+function bigSet(on){
+  if(on===BIG)return;BIG=on;
+  $('livezone').classList.toggle('big',on);document.documentElement.classList.toggle('bigon',on);
+  $('vbig').textContent=on?'✕ ಚಿಕ್ಕದು ಮಾಡಿ':'⛶ ದೊಡ್ಡ ಪರದೆ (ವಿಡಿಯೋ + ರಸಪ್ರಶ್ನೆ)';$('vbig').setAttribute('aria-pressed',on);
+  $('lq').scrollTop=0;vliveSet();
+  if(!on)$('livezone').scrollIntoView({block:'center'});
+}
+async function bigOpen(){
+  bigSet(true);
+  try{await $('livezone').requestFullscreen({navigationUI:'hide'});
+    await screen.orientation.lock('any')}catch(e){} /* the installed app is portrait-only (manifest); let it turn with the phone here */
+}
+function bigClose(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});bigSet(false)}
+$('vbig').addEventListener('click',()=>BIG?bigClose():bigOpen());
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)bigSet(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&BIG)bigClose()});
 /* ---------- live banner ---------- */
 let LIVE={yt:false,quiz:false};
 function liveDraw(){const on=(LIVE.yt||LIVE.quiz)&&$('v-vid').classList.contains('hide');$('livebar').classList.toggle('on',on);
@@ -569,7 +629,7 @@ document.getElementById('bnav').addEventListener('click',()=>setTimeout(liveDraw
 setTimeout(liveCheck,1500);
 /* ---------- videos ---------- */
 const YT='UChUCLc8gA_HmsMLyrggrB8A';
-function frame(el,src,title){if(el.firstChild)return;const f=document.createElement('iframe');f.src=src;f.title=title;f.loading='lazy';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';el.appendChild(f)}
+function frame(el,src,title,nofs){if(el.firstChild)return;const f=document.createElement('iframe');f.src=src;f.title=title;f.loading='lazy';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=!nofs;f.referrerPolicy='strict-origin-when-cross-origin';el.appendChild(f)}
 function vid(){
   show('vid','vid');lqStart();history.replaceState(null,'','#videos');
   const off=!navigator.onLine;$('voff').classList.toggle('hide',!off);if(off)return;
@@ -600,7 +660,9 @@ $('vq').addEventListener('input',vdraw);
 
 /* ---------- live quiz + leaderboard ---------- */
 const QURL='https://script.google.com/macros/s/AKfycbymFvpjfIX3Tn7DAw0oGu-p1Hy-auz_CSh-e2RbZ6xAh1tLzrh_SdLQqq_bGmm66mwo/exec'; /* Apps Script Web app URL ಇಲ್ಲಿ */
-let LQ={qr:{},lbAt:0,s:null,t0:{},timer:null,cd:null,lbKey:'',lb:null,busy:false,err:''};
+let LQ={qr:{},lbAt:0,s:null,t0:{},timer:null,cd:null,lbKey:'',lb:null,busy:false,err:'',flash:'',ask:null,z:''};
+const LQFLASH=6000; /* how long the top 10 stays after each question */
+const lqKey=s=>s.sid+'|'+s.qid;
 const lqOn=()=>QURL&&!$('v-vid').classList.contains('hide')&&!document.hidden;
 const pl=()=>store.player;
 function lqStart(){
@@ -613,9 +675,9 @@ async function lqPoll(){
   if(!lqOn())return;
   try{const s=await getJ(QURL+'?a=state');LQ.err='';
     if(s.status==='open'&&!LQ.t0[s.sid+'|'+s.qid])LQ.t0[s.sid+'|'+s.qid]=Date.now();
-    const ch=!LQ.s||LQ.s.qid!==s.qid||LQ.s.status!==s.status||LQ.s.sid!==s.sid;LQ.s=s;
-    if(s.status==='closed'&&LQ.lbKey!==s.sid+'|'+s.qid){LQ.lbKey=s.sid+'|'+s.qid;lqBoard()}
-    if(ch)lqDraw();
+    const ch=!LQ.s||LQ.s.qid!==s.qid||LQ.s.status!==s.status||LQ.s.sid!==s.sid;s.end=Date.now()+(s.left||0)*1000;LQ.s=s;
+    if(s.status==='closed'&&LQ.lbKey!==s.sid+'|'+s.qid){LQ.lbKey=lqKey(s);if(LQ.t0[lqKey(s)])setTimeout(lqFlash,1500+Math.random()*1000,lqKey(s));else lqBoard()}
+    if(ch){lqDraw();if(BIG)$('lq').scrollTop=0}
     if(s.status==='open'&&Date.now()-LQ.lbAt>9000){LQ.lbAt=Date.now();lqBoard()}
     if(s.status==='open'&&!LIVE.quiz){LIVE.quiz=true;vliveSet()}
   }catch(e){LQ.err='ಸಂಪರ್ಕ ಸಿಗುತ್ತಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ…';lqDraw()}
@@ -624,17 +686,39 @@ async function lqPoll(){
 async function lqBoard(){
   try{const p=pl();LQ.lb=await getJ(QURL+'?a=lb'+(p?'&pid='+encodeURIComponent(p.pid):''));lqDraw()}catch(e){}
 }
+/* Top 10 after a question: wait a moment so the sheet has counted the last answers, show it, then hide it.
+   lqDraw shows it only while that same question is the closed one, so a new question replaces it at once. */
+async function lqFlash(k){
+  const now=()=>LQ.s&&LQ.s.status==='closed'&&lqKey(LQ.s)===k;
+  if(!now())return;
+  await lqBoard();
+  const b=LQ.lb&&LQ.lb.board;
+  if(!now()||!pl()||!b||b.sid!==LQ.s.sid||!(b.top||[]).length)return;
+  LQ.flash=k;lqDraw();$('lq').scrollTop=0;
+  setTimeout(()=>{if(LQ.flash===k){LQ.flash='';if(now())lqDraw()}},LQFLASH);
+}
 const myAns=s=>(store.qa||{})[s.sid+'|'+s.qid];
+function lqTop(s,p){
+  const b=LQ.lb.board,me=LQ.lb.me,mine=myAns(s),ok=mine===s.ans;
+  return `<div class="lflash"><h3>🏆 ಪ್ರಶ್ನೆ ${s.n} ನಂತರ ಟಾಪ್ 10</h3>
+    <p class="msg ${!mine?'':ok?'ok':'bad'}">${!mine?'':ok?'✓ ನಿಮ್ಮ ಉತ್ತರ ಸರಿ • ':'✗ ನಿಮ್ಮ ಉತ್ತರ ತಪ್ಪು • '}ಸರಿ ಉತ್ತರ: (${s.ans})</p>
+    ${me?`<p class="msg">ನಿಮ್ಮ ಸ್ಥಾನ: <b>${me.rank}</b> / ${b.total}</p>`:''}
+    <ol>${b.top.slice(0,10).map((r,i)=>`<li class="${r.pid===p.pid?'me':''}"><b>${i+1}</b><span>${esc(r.name)}${r.place?` <small>${esc(r.place)}</small>`:''}</span><i>✓ ${r.c}</i></li>`).join('')}</ol></div>`;
+}
 function lqDraw(){
   const el=$('lq');if(!el)return;
   clearInterval(LQ.cd);
   const p=pl(),s=LQ.s;
   let h='<h3>🏆 ಲೈವ್ ರಸಪ್ರಶ್ನೆ</h3>';
   if(!p){
+    const q=LQ.ask;if(el.querySelector(q?'#lq-yes':'#lq-name'))return; /* a poll must not wipe what is being typed */
+    if(q){el.innerHTML=h+`<p>ಈ ಹೆಸರು ಸರಿಯೇ?</p><p class="msg"><b class="nm">${esc(q.name)}</b>${q.place?'<br>'+esc(q.place):''}</p><p>ಸೇರಿದ ನಂತರ ಹೆಸರು ಬದಲಿಸಲು ಆಗುವುದಿಲ್ಲ.</p>
+      <button class="btn" id="lq-yes">ಹೌದು, ಸೇರಿ</button><button class="btn2 wide" id="lq-no">ಹೆಸರು ತಿದ್ದಿ</button>`;return}
     el.innerHTML=h+`<p>ನೇರ ತರಗತಿಯ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ ಲೀಡರ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಸ್ಥಾನ ಪಡೆಯಿರಿ. ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಊರು ಲೀಡರ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಎಲ್ಲರಿಗೂ ಕಾಣುತ್ತದೆ.</p>
       <input id="lq-name" maxlength="24" placeholder="ನಿಮ್ಮ ಹೆಸರು" aria-label="ನಿಮ್ಮ ಹೆಸರು"><input id="lq-place" maxlength="24" placeholder="ಊರು (ಐಚ್ಛಿಕ)" aria-label="ಊರು">
       <button class="btn" id="lq-join">ಸೇರಿ</button>`;return}
-  h+=`<div class="meta"><span>👤 ${esc(p.name)}${p.place?' • '+esc(p.place):''}</span><button class="btn2" id="lq-edit">ಹೆಸರು ಬದಲಿಸಿ</button></div>`;
+  if(s&&s.status==='closed'&&LQ.flash===lqKey(s)){el.innerHTML=lqTop(s,p);return}
+  h+=`<div class="meta"><span>👤 ${esc(p.name)}${p.place?' • '+esc(p.place):''}</span></div>`;
   if(LQ.err)h+=`<p class="msg">${LQ.err}</p>`;
   if(!s){el.innerHTML=h+'<p class="msg">ಲೋಡ್ ಆಗುತ್ತಿದೆ…</p>';return}
   if(s.status==='idle'||!s.qid){h+='<p class="msg">ಮುಂದಿನ ಪ್ರಶ್ನೆಗಾಗಿ ಕಾಯಿರಿ… ನೇರ ತರಗತಿಯಲ್ಲಿ ಪ್ರಶ್ನೆ ಬಂದ ಕೂಡಲೇ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>'}
@@ -661,7 +745,7 @@ function lqDraw(){
     h+='<table class="lb">'+b.top.slice(0,10).map((r,i)=>`<tr class="${r.pid===p.pid?'me':''}"><td>${i+1}</td><td>${esc(r.name)}${r.place?`<br><small>${esc(r.place)}</small>`:''}</td><td>✓ ${r.c}<br><small>${r.t} ಸೆ</small></td></tr>`).join('')+'</table>';
   }
   el.innerHTML=h;
-  if(s&&s.status==='open'){const end=Date.now()+s.left*1000;const tk=()=>{const l=Math.max(0,Math.round((end-Date.now())/1000));const t=$('lq-left');if(t)t.textContent=l?'⏱ '+l+' ಸೆ':'ಸಮಯ ಮುಗಿದಿದೆ';if(!l)clearInterval(LQ.cd)};tk();LQ.cd=setInterval(tk,1000)}
+  if(s&&s.status==='open'){const tk=()=>{const l=Math.max(0,Math.round((s.end-Date.now())/1000));const t=$('lq-left');if(t)t.textContent=l?'⏱ '+l+' ಸೆ':'ಸಮಯ ಮುಗಿದಿದೆ';if(!l){clearInterval(LQ.cd);if(LQ.z!==lqKey(s)){LQ.z=lqKey(s);clearTimeout(LQ.timer);LQ.timer=setTimeout(lqPoll,1000+Math.random()*1500)}}};LQ.cd=setInterval(tk,1000);tk()}
 }
 async function lqAnswer(k){
   const s=LQ.s,p=pl();if(!s||!p||s.status!=='open'||myAns(s)||LQ.busy)return;
@@ -680,8 +764,9 @@ document.addEventListener('click',e=>{
   if(b.dataset.lq)return lqAnswer(+b.dataset.lq);
   if(b.id==='lq-join'){const n=$('lq-name').value.trim().slice(0,24),pc=$('lq-place').value.trim().slice(0,24);
     if(!n){$('lq-name').focus();return}
-    store.lqpid=store.lqpid||(Date.now().toString(36)+Math.random().toString(36).slice(2,8));store.player={pid:store.lqpid,name:n,place:pc};save();lqDraw();return}
-  if(b.id==='lq-edit'){const old=pl();store.lqpid=store.lqpid||old.pid;store.player=null;lqDraw();$('lq-name').value=old.name;$('lq-place').value=old.place||'';return}
+    LQ.ask={name:n,place:pc};lqDraw();return}
+  if(b.id==='lq-no'){const q=LQ.ask;LQ.ask=null;lqDraw();$('lq-name').value=q.name;$('lq-place').value=q.place;$('lq-name').focus();return}
+  if(b.id==='lq-yes'&&LQ.ask){store.lqpid=store.lqpid||(Date.now().toString(36)+Math.random().toString(36).slice(2,8));store.player={pid:store.lqpid,...LQ.ask};LQ.ask=null;save();lqDraw();return}
 });
 
 /* ---------- navigation ---------- */
