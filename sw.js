@@ -1,7 +1,11 @@
-const C='achalan-v10';
+const C='achalan-v12';
 const FILES=["./", "index.html", "privacy.html", "fonts.css", "poll.js?v=2", "manifest.json", "index.json", "ca.json", "logo96.png", "logo192.png", "logo512.png", "icon-maskable-512.png", "p/ca25.json", "p/g1.json", "p/g10.json", "p/g11.json", "p/g12.json", "p/g13.json", "p/g14.json", "p/g15.json", "p/g16.json", "p/g17.json", "p/g18.json", "p/g19.json", "p/g2.json", "p/g20.json", "p/g3.json", "p/g4.json", "p/g5.json", "p/g6.json", "p/g7.json", "p/g8.json", "p/g9.json", "p/s1.json", "p/s10.json", "p/s11.json", "p/s12.json", "p/s13.json", "p/s14.json", "p/s15.json", "p/s16.json", "p/s17.json", "p/s18.json", "p/s19.json", "p/s2.json", "p/s20.json", "p/s21.json", "p/s22.json", "p/s23.json", "p/s24.json", "p/s25.json", "p/s26.json", "p/s27.json", "p/s28.json", "p/s29.json", "p/s3.json", "p/s30.json", "p/s31.json", "p/s32.json", "p/s33.json", "p/s34.json", "p/s35.json", "p/s4.json", "p/s5.json", "p/s6.json", "p/s7.json", "p/s8.json", "p/s9.json"];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
 if(r.mode==='navigate'||/\.html$/.test(new URL(r.url).pathname)){e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res}).catch(()=>caches.match(r).then(x=>x||caches.match('index.html'))));return}
+/* These two change on their own (GitHub Actions), so ask the network first; live status is never kept. */
+const u=new URL(r.url).pathname;
+if(u.endsWith('/live.json'))return;
+if(u.endsWith('/videos.json')){e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r).then(x=>x||Response.error())));return}
 e.respondWith(caches.match(r).then(x=>x||fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res})))});
