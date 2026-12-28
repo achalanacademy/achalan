@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ಅಚಲನ್</title>
-<meta name="claude:search" content="Achalan, a Kannada study app for competitive-exam aspirants with 56 practice question papers of 100 questions each and month-wise current affairs for 2026. Learners practise with instant green or red answers or take timed tests, bookmark questions, re-practise mistakes, report errors, and browse news by month and category. Dark navy design with a gold round logo, like an exam-prep quiz app.">
+<meta name="claude:search" content="Achalan, a Kannada study app for competitive-exam aspirants with 57 practice question papers and month-wise current affairs for 2026. Learners practise with instant green or red answers or take timed tests, bookmark questions, re-practise mistakes, report errors, and browse news by month and category. Dark navy design with a gold round logo, like an exam-prep quiz app.">
 <meta name="theme-color" content="#0b1630">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo96.png">
@@ -357,7 +357,7 @@ html.bigon{overflow:hidden}
     <details class="dn" id="dn"><summary><span style="font-size:22px;color:var(--gold)">📄</span><span><span class="en">Daily Notes</span> – ಪ್ರತಿದಿನದ ಅಧ್ಯಯನ ನೋಟ್ಸ್ (ಒತ್ತಿ ತೆರೆಯಿರಿ)</span></summary>
       <div class="dnbody"><iframe class="dnframe" id="dnf" title="Daily Notes" loading="lazy"></iframe>
       <a href="https://drive.google.com/drive/folders/1Roj65hmhVKilLCWPGvCtmzqgyjF8f0Cq" target="_blank" rel="noopener">Google Drive ನಲ್ಲಿ ತೆರೆಯಿರಿ / ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ↗</a></div></details>
-    <button class="catest" id="catest"><span style="font-size:22px;color:var(--gold)">✎</span><span><b>ಮಾದರಿ ಪರೀಕ್ಷೆ</b> – ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳ 25 ಪ್ರಶ್ನೆಗಳು</span></button>
+    <div id="catests"></div>
     <div class="chips" id="months"></div>
     <div class="chips" id="cats"></div>
     <input id="q" type="search" placeholder="ಹುಡುಕಿ… (ಉದಾ: ಇಸ್ರೋ, ಬಜೆಟ್, ಕರ್ನಾಟಕ)" aria-label="ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳಲ್ಲಿ ಹುಡುಕಿ">
@@ -392,7 +392,7 @@ const key=(pid,i)=>pid+':'+i;
 const setWrong=(pid,i,isWrong)=>{const k=key(pid,i),j=store.wr.indexOf(k);if(isWrong&&j<0)store.wr.push(k);if(!isWrong&&j>=0)store.wr.splice(j,1)};
 const meta=id=>IDX.find(p=>p.id===id);
 const count=s=>IDX.filter(p=>p.set===s).reduce((a,p)=>a+p.n,0);
-const label=p=>p.set==='ca'?'ಪ್ರಚಲಿತ ಮಾದರಿ ಪರೀಕ್ಷೆ':`${SETS[p.set].name} – ದಿನ ${p.day}`;
+const label=p=>p.set==='ca'?(p.day?`ಪ್ರಚಲಿತ ಪರೀಕ್ಷೆ – ${MON[p.day-1]} 2026`:'ಪ್ರಚಲಿತ ಮಾದರಿ ಪರೀಕ್ಷೆ'):`${SETS[p.set].name} – ದಿನ ${p.day}`;
 const mins=p=>p.n; /* 1 minute per question */
 
 /* ---------- history ----------
@@ -428,7 +428,7 @@ function home(){
     t.push(`<button class="tile resume" data-open="${last.id}"><i>▶</i><div><h3>ಮುಂದುವರಿಸಿ</h3><p>${esc(label(last))} – ${n}/${last.n} ಉತ್ತರಿಸಲಾಗಿದೆ</p></div><span class="go">›</span></button>`)}
   t.push(`<button class="tile" data-set="ss"><i>35</i><div><h3>ಸಮಾಜ ವಿಜ್ಞಾನ</h3><p>35 ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು • ${count('ss')} ಪ್ರಶ್ನೆಗಳು • ವಿವರಣೆ ಸಹಿತ</p></div><span class="go">›</span></button>`);
   t.push(`<button class="tile" data-set="gk"><i>20</i><div><h3>ಸಾಮಾನ್ಯ ಅಧ್ಯಯನ</h3><p>20 ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು • ${count('gk')} ಪ್ರಶ್ನೆಗಳು</p></div><span class="go">›</span></button>`);
-  t.push(`<button class="tile" data-ca="1"><i>☰</i><div><h3>ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು 2026</h3><p>ಜನವರಿ – ಡಿಸೆಂಬರ್ • ತಿಂಗಳುವಾರು • ${CA?CA.length:'227'} ಘಟನೆಗಳು</p></div><span class="go">›</span></button>`);
+  t.push(`<button class="tile" data-ca="1"><i>☰</i><div><h3>ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು 2026</h3><p>ಜನವರಿ – ಡಿಸೆಂಬರ್ • ತಿಂಗಳುವಾರು • ${CA?CA.length:'248'} ಘಟನೆಗಳು</p></div><span class="go">›</span></button>`);
   t.push(`<button class="tile" data-virt="wr"><i>✗</i><div><h3>ತಪ್ಪಾದ ಪ್ರಶ್ನೆಗಳ ಅಭ್ಯಾಸ</h3><p>${store.wr.length?store.wr.length+' ಪ್ರಶ್ನೆಗಳು – ಸರಿಯಾಗಿ ಉತ್ತರಿಸಿದಾಗ ಪಟ್ಟಿಯಿಂದ ಹೋಗುತ್ತವೆ':'ನೀವು ತಪ್ಪಾಗಿ ಉತ್ತರಿಸಿದ ಪ್ರಶ್ನೆಗಳು ಇಲ್ಲಿ ಸೇರುತ್ತವೆ'}</p></div><span class="go">›</span></button>`);
   t.push(`<button class="tile" data-virt="bm"><i>★</i><div><h3>ಉಳಿಸಿದ ಪ್ರಶ್ನೆಗಳು</h3><p>${store.bm.length?store.bm.length+' ಪ್ರಶ್ನೆಗಳು':'ಪ್ರಶ್ನೆಯ ಮೇಲಿನ ☆ ಒತ್ತಿ ಕಷ್ಟದ ಪ್ರಶ್ನೆಗಳನ್ನು ಉಳಿಸಿ'}</p></div><span class="go">›</span></button>`);
   $('tiles').innerHTML=t.join('');
@@ -445,8 +445,10 @@ function list(set,fromTab){
 }
 function tests(){
   $('list').innerHTML=`<h2>ಪರೀಕ್ಷೆಗಳು</h2><p class="sub">ಒಂದು ಸರಣಿಯನ್ನು ಆರಿಸಿ</p>`+
-  ['ss','gk','ca'].map(s=>{const ps=IDX.filter(p=>p.set===s);const done=ps.filter(p=>store[p.id]?.best!=null||store[p.id+'#t']?.done).length;
-    return `<button class="tile" ${s==='ca'?'data-open="ca25"':'data-set2="'+s+'"'}><i>${SETS[s].ic}</i><div><h3>${SETS[s].full}</h3><p>${ps.length} ಪತ್ರಿಕೆ • ${count(s)} ಪ್ರಶ್ನೆ • ${done} ಮುಗಿದಿವೆ</p></div><span class="go">›</span></button>`}).join('')+
+  ['ss','gk'].map(s=>{const ps=IDX.filter(p=>p.set===s);const done=ps.filter(p=>store[p.id]?.best!=null||store[p.id+'#t']?.done).length;
+    return `<button class="tile" data-set2="${s}"><i>${SETS[s].ic}</i><div><h3>${SETS[s].full}</h3><p>${ps.length} ಪತ್ರಿಕೆ • ${count(s)} ಪ್ರಶ್ನೆ • ${done} ಮುಗಿದಿವೆ</p></div><span class="go">›</span></button>`}).join('')+
+  IDX.filter(p=>p.set==='ca').map(p=>{const best=Math.max(store[p.id]?.best??-1,store[p.id+'#t']?.score??-1);
+    return `<button class="tile" data-open="${p.id}"><i>${p.n}</i><div><h3>${esc(p.title)}</h3><p>${p.n} ಪ್ರಶ್ನೆಗಳು${best>=0?' • ಉತ್ತಮ ಅಂಕ '+best+'%':''}</p></div><span class="go">›</span></button>`}).join('')+
   `<button class="tile" data-virt="wr"><i>✗</i><div><h3>ತಪ್ಪಾದ ಪ್ರಶ್ನೆಗಳ ಅಭ್ಯಾಸ</h3><p>${store.wr.length} ಪ್ರಶ್ನೆಗಳು</p></div><span class="go">›</span></button>`+
   `<button class="tile" data-virt="bm"><i>★</i><div><h3>ಉಳಿಸಿದ ಪ್ರಶ್ನೆಗಳು</h3><p>${store.bm.length} ಪ್ರಶ್ನೆಗಳು</p></div><span class="go">›</span></button>`;
   show('list','tests');nav('#tests');
@@ -588,6 +590,7 @@ let cm=0,cc='',cq='';
 async function ca(){
   show('ca','ca');nav('#current-affairs');
   if(!CA){$('evs').innerHTML='<p class="empty">ತೆರೆಯುತ್ತಿದೆ…</p>';CA=await getJ('ca.json')}
+  $('catests').innerHTML=IDX.filter(p=>p.set==='ca').map(p=>`<button class="catest" data-open="${p.id}"><span style="font-size:22px;color:var(--gold)">✎</span><span><b>${esc(p.title)}</b> – ${p.n} ಪ್ರಶ್ನೆಗಳು</span></button>`).join('');
   $('casub').textContent=`ಜನವರಿಯಿಂದ ಡಿಸೆಂಬರ್ 2026ರವರೆಗಿನ ${CA.length} ಪ್ರಮುಖ ಘಟನೆಗಳು – ಪ್ರತಿ ತಿಂಗಳಲ್ಲಿ ರಾಷ್ಟ್ರೀಯ, ಕರ್ನಾಟಕ, ಅಂತರರಾಷ್ಟ್ರೀಯ, ಪ್ರಶಸ್ತಿ ಮತ್ತು ಕ್ರೀಡೆ.`;
   $('months').innerHTML=['ಎಲ್ಲಾ',...MON].map((m,i)=>`<button data-m="${i}" class="${i===cm?'on':''}">${m}</button>`).join('');
   $('cats').innerHTML=['',...CATS].map(c=>`<button data-c="${c}" class="${c===cc?'on':''}">${c||'ಎಲ್ಲಾ ವಿಭಾಗ'}</button>`).join('');
@@ -880,7 +883,6 @@ document.addEventListener('click',e=>{
     case 'reset': {if(cur.mode==='t'){const t=tst(cur.id);t.a=[];t.start=Date.now();t.done=false;save();startTick()}else{prog(cur.id).a=[];save()}qi=0;render();return}
     case 'r-again': {if(cur.mode==='t'){const t=tst(cur.id);t.a=[];t.start=0;t.done=false;save();return start('t',cur.id)}prog(cur.id).a=[];save();qi=0;render();show('quiz','tests');return}
     case 'r-review': qi=0;render();show('quiz','tests');return;
-    case 'catest': cur={p:meta('ca25'),id:'ca25'};return chooseMode('ca25');
     case 'bm': return toggleBm();
     case 'report': {const p=$('rpanel');p.classList.toggle('hide');if(!p.classList.contains('hide')){$('rtext').value='';updReport();$('rtext').focus()}return}
     case 'rcopy': {try{navigator.clipboard.writeText(reportText()).then(()=>{b.textContent='ನಕಲಾಯಿತು ✓'},()=>{b.textContent='ನಕಲಿಸಲು ಆಗಲಿಲ್ಲ'})}catch(err){b.textContent='ನಕಲಿಸಲು ಆಗಲಿಲ್ಲ'}return}
