@@ -13,7 +13,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0b1630;--s1:#13224a;--s2:#1b2f60;--line:#2a4078;--ink:#eef2fb;--mut:#a9b6d6;--gold:#e6b84f;--red:#e0353d;--ok:#1f9d55;--bad:#d23a3a;--f:'Nudi','Times New Roman',Times,serif}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:96px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--f);overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -28,24 +28,24 @@ h1,h2,h3{line-height:1.2;margin:0}
 
 <style>
 #top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-#top .wrap{display:flex;align-items:center;gap:12px;height:62px}
-#top img{width:44px;height:44px}
-#top b{font-size:22px;color:var(--red);font-weight:700;letter-spacing:.5px}
-#top small{display:block;font-size:13px;color:var(--mut);line-height:1.2}
+#top .wrap{display:flex;align-items:center;gap:12px;min-height:86px;padding-top:4px;padding-bottom:6px}
+#top img{flex:none;width:64px;height:64px}
+#top b{display:block;font-size:44px;line-height:1.2;color:#fff;font-weight:700}
+#top small{display:block;font-size:15px;color:#ffd83d;line-height:1.3}
 #bnav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:860px;margin:0 auto;padding:0 16px 8px}
 #bnav button{font-family:"Times New Roman",Times,serif;background:var(--s2);border:1px solid var(--line);border-radius:12px;min-height:46px;font-size:15px;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;padding:4px 6px}
 #bnav button i{font-style:normal;font-size:18px}
 #bnav button.on{color:#1a1300;background:var(--gold);border-color:var(--gold);font-weight:700}
 @media (max-width:480px){#bnav{padding:0 10px 8px;gap:5px}#bnav button{font-size:14px;padding:4px 2px}#bnav button i{display:none}}
 #cnav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6px;max-width:860px;margin:0 auto;padding:0 16px 8px}
-#cnav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 6px;border:1px solid var(--line);border-radius:12px;background:var(--s2);color:var(--ink);text-decoration:none;font-size:16px;font-weight:700;line-height:1.2}
-@media (max-width:480px){#cnav{padding:0 10px 8px;gap:5px}#cnav a{font-size:15px}}
+#cnav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:4px 6px;border:1px solid var(--line);border-radius:12px;background:var(--s2);color:var(--ink);text-decoration:none;font:700 19px/1.2 'Times New Roman',Times,serif}
+@media (max-width:480px){#cnav{padding:0 10px 8px;gap:5px}#cnav a{font-size:17px}}
 .livebar{display:none;max-width:860px;margin:0 auto 8px;padding:0 16px}
 .livebar.on{display:block}
 .livebar button{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:0;border-radius:12px;background:#d7263d;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;animation:lbp 1.6s infinite}
 .livebar i{width:12px;height:12px;border-radius:50%;background:#fff;display:inline-block;animation:lbd 1s infinite}
 @keyframes lbd{50%{opacity:.25}}@keyframes lbp{50%{box-shadow:0 0 0 6px rgba(215,38,61,.25)}}
-#back{margin-left:auto;background:var(--s2);border:1px solid var(--line);border-radius:22px;padding:6px 16px;min-height:44px}
+#back{flex:none;white-space:nowrap;margin-left:auto;background:var(--s2);border:1px solid var(--line);border-radius:22px;padding:6px 16px;min-height:44px}
 </style>
 <header id="top"><div class="wrap">
   <img src="logo96.png" alt="ಅಚಲನ್ ಲಾಂಛನ">
@@ -57,7 +57,7 @@ h1,h2,h3{line-height:1.2;margin:0}
   <button data-go="tests"><i>✎</i>Tests</button>
   <button data-go="ca"><i>☰</i>Current Affairs</button>
 </nav>
-<nav id="cnav" aria-label="ಕ್ಯಾಲೆಂಡರ್"><a href="calendar.html">ಅಚಲನ್ ಕ್ಯಾಲೆಂಡರ್</a><a href="cards.html">ಅಚಲನ್ ಕ್ಯಾಲೆಂಡರ್ ಫ್ಲ್ಯಾಶ್ ಕಾರ್ಡ್‌ಗಳು</a></nav>
+<nav id="cnav" aria-label="ಕ್ಯಾಲೆಂಡರ್"><a href="calendar.html">Achalan Calendar</a><a href="cards.html">Achalan Calendar Flashcards</a></nav>
 <div class="livebar" id="livebar"><button id="livego"><i></i><span id="livetxt">ಈಗ ನೇರ ತರಗತಿ ನಡೆಯುತ್ತಿದೆ – ಇಲ್ಲಿ ಒತ್ತಿ ಸೇರಿ</span></button></div>
 </header>
 
