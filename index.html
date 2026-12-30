@@ -46,11 +46,12 @@ h1,h2,h3{line-height:1.2;margin:0}
 .livebar i{width:12px;height:12px;border-radius:50%;background:#fff;display:inline-block;animation:lbd 1s infinite}
 @keyframes lbd{50%{opacity:.25}}@keyframes lbp{50%{box-shadow:0 0 0 6px rgba(215,38,61,.25)}}
 #back{flex:none;white-space:nowrap;margin-left:auto;background:var(--s2);border:1px solid var(--line);border-radius:22px;padding:6px 16px;min-height:44px}
+@media(max-width:380px){#top .wrap{gap:9px}#back{width:46px;padding:0;font-size:22px}#back span{display:none}}
 </style>
 <header id="top"><div class="wrap">
   <img src="logo96.png" alt="ಅಚಲನ್ ಲಾಂಛನ">
   <div><b>ಅಚಲನ್</b><small>ಸ್ಪರ್ಧಾತ್ಮಕ ಪರೀಕ್ಷೆಗಳಿಗಾಗಿ</small></div>
-  <button id="back" class="hide">← ಹಿಂದೆ</button>
+  <button id="back" class="hide" aria-label="ಹಿಂದೆ">←<span> ಹಿಂದೆ</span></button>
 </div>
 <nav id="bnav">
   <button data-go="home"><i>⌂</i>Home</button>
