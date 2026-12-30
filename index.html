@@ -184,6 +184,11 @@ h1,h2,h3{line-height:1.2;margin:0}
 .pill{background:var(--s2);border:1px solid var(--line);color:var(--gold);border-radius:20px;padding:3px 12px;font-size:14px}
 .qno{font-size:15px;color:var(--mut)}
 .qbox{background:var(--s1);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:16px;margin:12px 0;font-size:19px;white-space:pre-line}
+.qpass{background:var(--s2);border-radius:14px;padding:12px 16px;margin:12px 0;font-size:16px}
+.qpass summary{cursor:pointer;color:var(--gold);font-weight:700;min-height:32px}
+.qpass div{white-space:pre-line;max-height:45vh;overflow:auto;margin-top:8px}
+.qfig{display:block;width:100%;max-width:440px;margin:0 auto 12px;border-radius:12px;background:#fff}
+.qpass.hide,.qfig.hide{display:none}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--s1);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:52px;width:100%;transition:background .15s,border-color .15s}
 .opt:hover:not(:disabled){border-color:var(--gold)}
@@ -229,7 +234,9 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
   <h2 id="qt" style="font-size:20px;margin-top:14px"></h2>
   <div class="qbar"><i id="qprog"></i></div>
   <div class="qmeta"><span class="pill" id="qtopic"></span><span class="qtools"><span class="timer hide" id="timer"></span><button class="ic" id="bm" aria-label="ಪ್ರಶ್ನೆ ಉಳಿಸಿ">☆</button><span class="qno" id="qno"></span></span></div>
+  <details class="qpass hide" id="qpass"><summary>ಗದ್ಯಾಂಶ ಓದಿ</summary><div id="qpasst"></div></details>
   <div class="qbox" id="qtext"></div>
+  <img class="qfig hide" id="qfig" alt="ಪ್ರಶ್ನೆಗೆ ಸಂಬಂಧಿಸಿದ ಚಿತ್ರ">
   <div class="opts" id="opts"></div>
   <div class="exp hide" id="exp"></div>
   <button class="rep" id="report">⚑ ಈ ಪ್ರಶ್ನೆಯಲ್ಲಿ ತಪ್ಪಿದೆಯೇ? ವರದಿ ಮಾಡಿ</button>
@@ -430,6 +437,7 @@ const MAIL='achalanacademy@gmail.com';
 const SETS={ss:{name:'ಸಮಾಜ ವಿಜ್ಞಾನ',full:'ಸಮಾಜ ವಿಜ್ಞಾನ ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು',note:'35 ದಿನಗಳ ಅಧ್ಯಯನ ಯೋಜನೆ – ಇತಿಹಾಸ, ರಾಜ್ಯಶಾಸ್ತ್ರ, ಭೂಗೋಳ, ಸಮಾಜಶಾಸ್ತ್ರ, ಅರ್ಥಶಾಸ್ತ್ರ, ವ್ಯವಹಾರ ಅಧ್ಯಯನ',ic:'35'},
             gk:{name:'ಸಾಮಾನ್ಯ ಅಧ್ಯಯನ',full:'ಸಾಮಾನ್ಯ ಅಧ್ಯಯನ ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು',note:'20 ದಿನಗಳ ಸರಣಿ – ಸಾಮಾನ್ಯ ಜ್ಞಾನ, ಪ್ರಚಲಿತ, ಕನ್ನಡ, ಇಂಗ್ಲಿಷ್, ಶೈಕ್ಷಣಿಕ ಮನೋವಿಜ್ಞಾನ, ಗಣಕಯಂತ್ರ, ಮೌಲ್ಯ ಶಿಕ್ಷಣ',ic:'20'},
             ca:{name:'ಪ್ರಚಲಿತ ಮಾದರಿ ಪರೀಕ್ಷೆ',full:'ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು – ಮಾದರಿ ಪರೀಕ್ಷೆ',note:'',ic:'25'},
+            ks:{name:'ಕೆಸೆಟ್',full:'ಕೆಸೆಟ್ (KSET) ಹಿಂದಿನ ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು',note:'ಹಿಂದಿನ ವರ್ಷಗಳ ನೈಜ ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು – ಉತ್ತರ ಮತ್ತು ವಿವರಣೆ ಸಹಿತ',ic:'K'},
             bm:{name:'ಉಳಿಸಿದ ಪ್ರಶ್ನೆಗಳು'},wr:{name:'ತಪ್ಪಾದ ಪ್ರಶ್ನೆಗಳ ಅಭ್ಯಾಸ'}};
 let IDX=[],CA=null,cache={},cur=null,qi=0,store={},tick=null;
 
@@ -444,7 +452,7 @@ const key=(pid,i)=>pid+':'+i;
 const setWrong=(pid,i,isWrong)=>{const k=key(pid,i),j=store.wr.indexOf(k);if(isWrong&&j<0)store.wr.push(k);if(!isWrong&&j>=0)store.wr.splice(j,1)};
 const meta=id=>IDX.find(p=>p.id===id);
 const count=s=>IDX.filter(p=>p.set===s).reduce((a,p)=>a+p.n,0);
-const label=p=>p.set==='ca'?(p.day?`ಪ್ರಚಲಿತ ಪರೀಕ್ಷೆ – ${MON[p.day-1]} 2026`:'ಪ್ರಚಲಿತ ಮಾದರಿ ಪರೀಕ್ಷೆ'):`${SETS[p.set].name} – ದಿನ ${p.day}`;
+const label=p=>p.set==='ca'?(p.day?`ಪ್ರಚಲಿತ ಪರೀಕ್ಷೆ – ${MON[p.day-1]} 2026`:'ಪ್ರಚಲಿತ ಮಾದರಿ ಪರೀಕ್ಷೆ'):p.set==='ks'?`ಕೆಸೆಟ್ ${p.day} – ${p.sub}`:`${SETS[p.set].name} – ದಿನ ${p.day}`;
 const mins=p=>p.n; /* 1 minute per question */
 
 /* ---------- history ----------
@@ -485,6 +493,7 @@ function home(){
     o.t.push(`<button class="tile resume" data-open="${last.id}"><i>▶</i><div><h3>ಮುಂದುವರಿಸಿ</h3><p>${esc(label(last))} – ${n}/${last.n} ಉತ್ತರಿಸಲಾಗಿದೆ</p></div><span class="go">›</span></button>`)}
   o.t.push(`<button class="tile" data-set="ss"><i>35</i><div><h3>ಸಮಾಜ ವಿಜ್ಞಾನ</h3><p>35 ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು • ${count('ss')} ಪ್ರಶ್ನೆಗಳು • ವಿವರಣೆ ಸಹಿತ</p></div><span class="go">›</span></button>`);
   o.t.push(`<button class="tile" data-set="gk"><i>20</i><div><h3>ಸಾಮಾನ್ಯ ಅಧ್ಯಯನ</h3><p>20 ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು • ${count('gk')} ಪ್ರಶ್ನೆಗಳು</p></div><span class="go">›</span></button>`);
+  o.t.push(`<button class="tile" data-set="ks"><i>K</i><div><h3>ಕೆಸೆಟ್ (KSET)</h3><p>${IDX.filter(p=>p.set==='ks').length} ಹಿಂದಿನ ಪತ್ರಿಕೆ • ${count('ks')} ಪ್ರಶ್ನೆಗಳು • ವಿವರಣೆ ಸಹಿತ</p></div><span class="go">›</span></button>`);
   o.c.push(`<button class="tile" data-ca="1"><i>☰</i><div><h3>ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು 2026</h3><p>ಜನವರಿ – ಡಿಸೆಂಬರ್ • ತಿಂಗಳುವಾರು • ${CA?CA.length:'248'} ಘಟನೆಗಳು</p></div><span class="go">›</span></button>`);
   o.c.push(`<a class="tile" href="calendar.html" style="color:inherit;text-decoration:none"><i>27</i><div><h3>ಅಚಲನ್ ಕ್ಯಾಲೆಂಡರ್ 2027</h3><p>ಸರ್ಕಾರಿ ರಜೆಗಳು • ಜನ್ಮದಿನಗಳು • ಪ್ರಮುಖ ದಿನಗಳು</p></div><span class="go">›</span></a>`);
   o.c.push(`<a class="tile" href="cards.html" style="color:inherit;text-decoration:none"><i>12</i><div><h3>ಅಚಲನ್ ಕ್ಯಾಲೆಂಡರ್ ಫ್ಲ್ಯಾಶ್ ಕಾರ್ಡ್‌ಗಳು</h3><p>348 ಕಾರ್ಡ್ • ಜನ್ಮದಿನಗಳು, ಪ್ರಮುಖ ದಿನಗಳು • ತಿಂಗಳುವಾರು</p></div><span class="go">›</span></a>`);
@@ -499,14 +508,14 @@ function list(set,fromTab){
   const rows=IDX.filter(p=>p.set===set).map(p=>{const s=store[p.id],t=store[p.id+'#t'];const n=s?s.a.filter(x=>x!=null).length:0;
     const best=Math.max(s?.best??-1,t?.score??-1);
     const sc=best>=0?`<span class="sc ok">${best}%</span>`:n?`<span class="sc">${n}/${p.n}</span>`:`<span class="sc">${p.n} ಪ್ರ.</span>`;
-    return `<button class="pp" data-open="${p.id}"><span class="d"><small>ದಿನ</small><b>${p.day}</b></span><span class="t">${esc(p.title||S.full+' – '+p.day)}<small>${p.n} ಪ್ರಶ್ನೆಗಳು</small></span>${sc}</button>`}).join('');
+    return `<button class="pp" data-open="${p.id}"><span class="d"><small>${set==='ks'?'ವರ್ಷ':'ದಿನ'}</small><b>${p.day}</b></span><span class="t">${esc(p.title||S.full+' – '+p.day)}<small>${p.n} ಪ್ರಶ್ನೆಗಳು</small></span>${sc}</button>`}).join('');
   $('list').innerHTML=`<h2>${S.full}</h2><p class="sub">${S.note}</p>${rows}`;
   show('list',fromTab?'tests':'home');
-  nav('#'+(set==='ss'?'social':'general'));
+  nav('#'+({ss:'social',gk:'general',ks:'kset'})[set]);
 }
 function tests(){
   $('list').innerHTML=`<h2>ಪರೀಕ್ಷೆಗಳು</h2><p class="sub">ಒಂದು ಸರಣಿಯನ್ನು ಆರಿಸಿ</p>`+
-  ['ss','gk'].map(s=>{const ps=IDX.filter(p=>p.set===s);const done=ps.filter(p=>store[p.id]?.best!=null||store[p.id+'#t']?.done).length;
+  ['ss','gk','ks'].map(s=>{const ps=IDX.filter(p=>p.set===s);const done=ps.filter(p=>store[p.id]?.best!=null||store[p.id+'#t']?.done).length;
     return `<button class="tile" data-set2="${s}"><i>${SETS[s].ic}</i><div><h3>${SETS[s].full}</h3><p>${ps.length} ಪತ್ರಿಕೆ • ${count(s)} ಪ್ರಶ್ನೆ • ${done} ಮುಗಿದಿವೆ</p></div><span class="go">›</span></button>`}).join('')+
   IDX.filter(p=>p.set==='ca').map(p=>{const best=Math.max(store[p.id]?.best??-1,store[p.id+'#t']?.score??-1);
     return `<button class="tile" data-open="${p.id}"><i>${p.n}</i><div><h3>${esc(p.title)}</h3><p>${p.n} ಪ್ರಶ್ನೆಗಳು${best>=0?' • ಉತ್ತಮ ಅಂಕ '+best+'%':''}</p></div><span class="go">›</span></button>`}).join('')+
@@ -533,7 +542,7 @@ async function start(mode,id){
   const p=meta(id),h='#'+id+(mode==='t'?'-test':'-practice');
   nav(h);
   $('qt').textContent=label(p)+(mode==='t'?' • ಪರೀಕ್ಷೆ':'');
-  $('qtext').textContent='ತೆರೆಯುತ್ತಿದೆ…';$('opts').innerHTML='';show('quiz','tests');
+  $('qtext').textContent='ತೆರೆಯುತ್ತಿದೆ…';$('opts').innerHTML='';$('qpass').classList.add('hide');$('qfig').classList.add('hide');show('quiz','tests');
   const qs=await paper(id);
   if(location.hash!==h)return; /* left this screen while the paper was loading */
   cur={mode,id,p,n:p.n,qs,refs:qs.map((_,i)=>[id,i])};
@@ -550,7 +559,7 @@ async function startVirtual(kind){
     $('mode').innerHTML=`<h2>${SETS[kind].name}</h2><p class="sub">${kind==='bm'?'ಇನ್ನೂ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಉಳಿಸಿಲ್ಲ. ಯಾವುದೇ ಪ್ರಶ್ನೆಯ ಮೇಲಿನ ☆ ಒತ್ತಿದರೆ ಅದು ಇಲ್ಲಿ ಸೇರುತ್ತದೆ.':'ಇನ್ನೂ ಯಾವುದೇ ತಪ್ಪಾದ ಪ್ರಶ್ನೆ ಇಲ್ಲ. ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳನ್ನು ಬರೆದಾಗ ತಪ್ಪಾದವು ಇಲ್ಲಿ ಸೇರುತ್ತವೆ.'}</p>`;
     return show('mode','tests');
   }
-  $('qt').textContent=SETS[kind].name;$('qtext').textContent='ತೆರೆಯುತ್ತಿದೆ…';$('opts').innerHTML='';show('quiz','tests');
+  $('qt').textContent=SETS[kind].name;$('qtext').textContent='ತೆರೆಯುತ್ತಿದೆ…';$('opts').innerHTML='';$('qpass').classList.add('hide');$('qfig').classList.add('hide');show('quiz','tests');
   const refs=keys.map(k=>{const [pid,i]=k.split(':');return [pid,+i]}).filter(([pid])=>meta(pid));
   await Promise.all([...new Set(refs.map(r=>r[0]))].map(paper));
   if(location.hash!==h)return;
@@ -569,6 +578,9 @@ function render(){
   $('qno').textContent=`ಪ್ರಶ್ನೆ ${qi+1} / ${cur.n}`;
   $('qtopic').textContent=cur.mode==='v'?label(meta(pid))+' • ಪ್ರ. '+(pi+1):(q[4]||SETS[cur.p.set].name);
   $('qtext').textContent=q[0];
+  const x=q[5]||{},ps=$('qpass'),fg=$('qfig');
+  ps.classList.toggle('hide',!x.p);if(x.p){if($('qpasst').textContent!==x.p){$('qpasst').textContent=x.p;ps.open=true}}
+  fg.classList.toggle('hide',!x.img);if(x.img)fg.src=x.img;else fg.removeAttribute('src');
   $('opts').innerHTML=q[1].map((o,i)=>{let c='';
     if(a!=null){if(hidden){if(i===a)c='sel'}else{if(i===q[2])c='ok';else if(i===a)c='bad'}}
     const dis=a!=null&&!hidden;
@@ -944,6 +956,7 @@ function route(){
   if(h==='tests')return tests();
   if(h==='social')return list('ss');
   if(h==='general')return list('gk');
+  if(h==='kset')return list('ks');
   if(h==='saved')return startVirtual('bm');
   if(h==='mistakes')return startVirtual('wr');
   if(h.endsWith('-test')&&meta(h.slice(0,-5))){const id=h.slice(0,-5);
