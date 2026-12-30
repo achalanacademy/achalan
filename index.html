@@ -32,7 +32,7 @@ h1,h2,h3{line-height:1.2;margin:0}
 #top img{width:44px;height:44px}
 #top b{font-size:22px;color:var(--red);font-weight:700;letter-spacing:.5px}
 #top small{display:block;font-size:13px;color:var(--mut);line-height:1.2}
-#bnav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:860px;margin:0 auto;padding:0 16px 8px}
+#bnav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:860px;margin:0 auto;padding:0 16px 8px}
 #bnav button{font-family:"Times New Roman",Times,serif;background:var(--s2);border:1px solid var(--line);border-radius:12px;min-height:46px;font-size:15px;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;padding:4px 6px}
 #bnav button i{font-style:normal;font-size:18px}
 #bnav button.on{color:#1a1300;background:var(--gold);border-color:var(--gold);font-weight:700}
@@ -56,7 +56,6 @@ h1,h2,h3{line-height:1.2;margin:0}
   <button data-go="home"><i>⌂</i>Home</button>
   <button data-go="tests"><i>✎</i>Tests</button>
   <button data-go="ca"><i>☰</i>Current Affairs</button>
-  <button data-go="vid"><i>▶</i>Videos</button>
 </nav>
 <nav id="cnav" aria-label="ಕ್ಯಾಲೆಂಡರ್"><a href="calendar.html">ಅಚಲನ್ ಕ್ಯಾಲೆಂಡರ್</a><a href="cards.html">ಅಚಲನ್ ಕ್ಯಾಲೆಂಡರ್ ಫ್ಲ್ಯಾಶ್ ಕಾರ್ಡ್‌ಗಳು</a></nav>
 <div class="livebar" id="livebar"><button id="livego"><i></i><span id="livetxt">ಈಗ ನೇರ ತರಗತಿ ನಡೆಯುತ್ತಿದೆ – ಇಲ್ಲಿ ಒತ್ತಿ ಸೇರಿ</span></button></div>
@@ -68,6 +67,10 @@ h1,h2,h3{line-height:1.2;margin:0}
 .hero p{color:var(--mut);margin:10px 0 0}
 .hero img{width:100%;max-width:220px;justify-self:center;filter:drop-shadow(0 8px 30px #e6b84f40)}
 @media(max-width:600px){.hero{grid-template-columns:1fr}.hero img{max-width:170px;grid-row:1}}
+.htabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:18px 0 0;border-bottom:2px solid var(--gold)}
+.htabs button{min-height:54px;padding:6px 4px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--s1);color:var(--mut);font-size:17px;line-height:1.25}
+.htabs button[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#1a1300;font-weight:700}
+.hdesc{margin:12px 0 10px;color:var(--mut);font-size:17px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
 .stat{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
 .stat b{display:block;font-size:26px;color:var(--gold);font-family:'Times New Roman',serif}
@@ -104,10 +107,11 @@ h1,h2,h3{line-height:1.2;margin:0}
 .vf{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
 .vf button{flex:none;min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--s1);padding:4px 15px;font-size:16px}
 .vf button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1300;font-weight:700}
-.vtop{padding-top:14px}
+#vtop h2{font-size:27px;line-height:1.5;margin:10px 0 8px}
 </style>
 <main id="v-home" class="wrap">
     <div class="vtop vid" id="vtop">
+    <h2>ಅಚಲನ್ ಯೂಟ್ಯೂಬ್ ಚಾನಲ್</h2>
     <button class="vban hide" id="vban"><div><b>Latest Video</b><span id="vbant"></span></div><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="#ffd97a"/><path d="M21 16l17 10-17 10z" fill="#4a1d7a"/></svg></button>
     <h3>Choose a Class</h3>
     <div class="vtiles" id="vtiles">
@@ -122,17 +126,24 @@ h1,h2,h3{line-height:1.2;margin:0}
     <p class="vnote hide" id="voff">No internet connection. Please open this tab again when you are online.</p>
   <section class="hero">
     <div>
-      <h1>ಓದು, ಅಭ್ಯಾಸ, ಯಶಸ್ಸು</h1>
-      <p>35 ಸಮಾಜ ವಿಜ್ಞಾನ ಮತ್ತು 20 ಸಾಮಾನ್ಯ ಅಧ್ಯಯನ ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು, ಜೊತೆಗೆ ಜನವರಿಯಿಂದ ಡಿಸೆಂಬರ್ 2026ರವರೆಗಿನ ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು – ಎಲ್ಲವೂ ಒಂದೇ ಕಡೆ.</p>
+      <h1><span style="display:inline-block">ಮನಸ್ಸು ಮಾಡು,</span> <span style="display:inline-block">ಕರ್ತವ್ಯನಿಷ್ಠನಾಗು,</span> <span style="display:inline-block">ಕಾದು ನೋಡು</span></h1>
     </div>
     <img src="logo512.png" alt="ಅಚಲನ್ ಲಾಂಛನ">
   </section>
-  <div class="stats">
+  <div class="htabs" id="htabs" role="tablist" aria-label="ಮುಖಪುಟದ ವಿಭಾಗಗಳು">
+    <button role="tab" id="ht-t" data-h="t" aria-controls="hpan">ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು</button>
+    <button role="tab" id="ht-c" data-h="c" aria-controls="hpan">ಪ್ರಚಲಿತ, ಕ್ಯಾಲೆಂಡರ್</button>
+    <button role="tab" id="ht-m" data-h="m" aria-controls="hpan">ನನ್ನ ಅಭ್ಯಾಸ</button>
+  </div>
+  <div id="hpan" role="tabpanel">
+  <p class="hdesc" id="hdesc"></p>
+  <div class="stats" id="hstats">
     <div class="stat"><b id="st-done">0</b><span>ಬರೆದ ಪತ್ರಿಕೆಗಳು</span></div>
     <div class="stat"><b id="st-ans">0</b><span>ಉತ್ತರಿಸಿದ ಪ್ರಶ್ನೆಗಳು</span></div>
     <div class="stat"><b id="st-avg">–</b><span>ಸರಾಸರಿ ಅಂಕ %</span></div>
   </div>
   <div class="tiles" id="tiles"></div>
+  </div>
   <section class="disc" aria-label="ಹಕ್ಕುತ್ಯಾಗ">
     <b>ಹಕ್ಕುತ್ಯಾಗ / Disclaimer</b>
     <p>ಅಚಲನ್ ಒಂದು ಖಾಸಗಿ ಶೈಕ್ಷಣಿಕ ಆ್ಯಪ್. ಇದು ಯಾವುದೇ ಸರ್ಕಾರಿ ಸಂಸ್ಥೆಯನ್ನು (KPSC, KEA, ಕರ್ನಾಟಕ ಸರ್ಕಾರ ಅಥವಾ ಭಾರತ ಸರ್ಕಾರ) ಪ್ರತಿನಿಧಿಸುವುದಿಲ್ಲ ಮತ್ತು ಅವುಗಳೊಂದಿಗೆ ಸಂಬಂಧ ಹೊಂದಿಲ್ಲ. ಅಧಿಸೂಚನೆ, ಪಠ್ಯಕ್ರಮ, ಪರೀಕ್ಷಾ ದಿನಾಂಕ ಮತ್ತು ಫಲಿತಾಂಶಗಳಿಗಾಗಿ ಯಾವಾಗಲೂ ಅಧಿಕೃತ ಜಾಲತಾಣಗಳನ್ನೇ ನೋಡಿ.</p>
@@ -373,7 +384,7 @@ html.bigon{overflow:hidden}
 </style>
 <main id="v-vid" class="wrap hide">
   <div class="vid">
-    <h2>Video Classes</h2>
+    <h2>ಅಚಲನ್ ಯೂಟ್ಯೂಬ್ ಚಾನಲ್</h2>
     <p class="sub">Live and recorded classes from the Achalan YouTube channel. Internet is needed to watch.</p>
     <h3 id="vliveh"><span class="live"></span>Live Class</h3>
     <div class="livezone" id="livezone">
@@ -450,7 +461,7 @@ function nav(h){
 const views=['home','list','mode','quiz','res','ca','vid'];
 function show(v,navKey){
   views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
-  $('back').classList.toggle('hide',v==='home'||v==='ca'||v==='vid'||(v==='list'&&navKey==='tests'));
+  $('back').classList.toggle('hide',v==='home'||v==='ca'||(v==='list'&&navKey==='tests'));
   document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.go===navKey));
   $('cnav').classList.toggle('hide',v==='quiz');
   if(v!=='quiz')stopTick();
@@ -461,21 +472,27 @@ function stats(){
   IDX.forEach(p=>{const s=store[p.id];if(!s)return;ans+=s.a.filter(x=>x!=null).length;if(s.best!=null){done++;sum+=s.best}});
   $('st-done').textContent=done;$('st-ans').textContent=ans;$('st-avg').textContent=done?Math.round(sum/done):'–';
 }
+const HD={t:'35 ಸಮಾಜ ವಿಜ್ಞಾನ ಮತ್ತು 20 ಸಾಮಾನ್ಯ ಅಧ್ಯಯನ ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು.',c:'ಜನವರಿಯಿಂದ ಡಿಸೆಂಬರ್ 2026ರವರೆಗಿನ ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು, 2027ರ ಕ್ಯಾಲೆಂಡರ್ ಮತ್ತು ಫ್ಲ್ಯಾಶ್ ಕಾರ್ಡ್‌ಗಳು.',m:'ನೀವು ಬರೆದ ಪತ್ರಿಕೆಗಳು, ತಪ್ಪಾದ ಮತ್ತು ಉಳಿಸಿದ ಪ್ರಶ್ನೆಗಳು.'};
+let HT='t';
 function home(){
   stats();vtop();
   const last=store._last&&meta(store._last);
-  const t=[];
+  const o={t:[],c:[],m:[]};
+  document.querySelectorAll('#htabs button').forEach(b=>{const on=b.dataset.h===HT;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  $('hpan').setAttribute('aria-labelledby','ht-'+HT);$('hdesc').textContent=HD[HT];$('hstats').classList.toggle('hide',HT!=='m');
   if(last){const s=prog(last.id),n=s.a.filter(x=>x!=null).length;
-    t.push(`<button class="tile resume" data-open="${last.id}"><i>▶</i><div><h3>ಮುಂದುವರಿಸಿ</h3><p>${esc(label(last))} – ${n}/${last.n} ಉತ್ತರಿಸಲಾಗಿದೆ</p></div><span class="go">›</span></button>`)}
-  t.push(`<button class="tile" data-set="ss"><i>35</i><div><h3>ಸಮಾಜ ವಿಜ್ಞಾನ</h3><p>35 ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು • ${count('ss')} ಪ್ರಶ್ನೆಗಳು • ವಿವರಣೆ ಸಹಿತ</p></div><span class="go">›</span></button>`);
-  t.push(`<button class="tile" data-set="gk"><i>20</i><div><h3>ಸಾಮಾನ್ಯ ಅಧ್ಯಯನ</h3><p>20 ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು • ${count('gk')} ಪ್ರಶ್ನೆಗಳು</p></div><span class="go">›</span></button>`);
-  t.push(`<button class="tile" data-ca="1"><i>☰</i><div><h3>ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು 2026</h3><p>ಜನವರಿ – ಡಿಸೆಂಬರ್ • ತಿಂಗಳುವಾರು • ${CA?CA.length:'248'} ಘಟನೆಗಳು</p></div><span class="go">›</span></button>`);
-  t.push(`<a class="tile" href="calendar.html" style="color:inherit;text-decoration:none"><i>27</i><div><h3>ಅಚಲನ್ ಕ್ಯಾಲೆಂಡರ್ 2027</h3><p>ಸರ್ಕಾರಿ ರಜೆಗಳು • ಜನ್ಮದಿನಗಳು • ಪ್ರಮುಖ ದಿನಗಳು</p></div><span class="go">›</span></a>`);
-  t.push(`<a class="tile" href="cards.html" style="color:inherit;text-decoration:none"><i>12</i><div><h3>ಅಚಲನ್ ಕ್ಯಾಲೆಂಡರ್ ಫ್ಲ್ಯಾಶ್ ಕಾರ್ಡ್‌ಗಳು</h3><p>348 ಕಾರ್ಡ್ • ಜನ್ಮದಿನಗಳು, ಪ್ರಮುಖ ದಿನಗಳು • ತಿಂಗಳುವಾರು</p></div><span class="go">›</span></a>`);
-  t.push(`<button class="tile" data-virt="wr"><i>✗</i><div><h3>ತಪ್ಪಾದ ಪ್ರಶ್ನೆಗಳ ಅಭ್ಯಾಸ</h3><p>${store.wr.length?store.wr.length+' ಪ್ರಶ್ನೆಗಳು – ಸರಿಯಾಗಿ ಉತ್ತರಿಸಿದಾಗ ಪಟ್ಟಿಯಿಂದ ಹೋಗುತ್ತವೆ':'ನೀವು ತಪ್ಪಾಗಿ ಉತ್ತರಿಸಿದ ಪ್ರಶ್ನೆಗಳು ಇಲ್ಲಿ ಸೇರುತ್ತವೆ'}</p></div><span class="go">›</span></button>`);
-  t.push(`<button class="tile" data-virt="bm"><i>★</i><div><h3>ಉಳಿಸಿದ ಪ್ರಶ್ನೆಗಳು</h3><p>${store.bm.length?store.bm.length+' ಪ್ರಶ್ನೆಗಳು':'ಪ್ರಶ್ನೆಯ ಮೇಲಿನ ☆ ಒತ್ತಿ ಕಷ್ಟದ ಪ್ರಶ್ನೆಗಳನ್ನು ಉಳಿಸಿ'}</p></div><span class="go">›</span></button>`);
-  $('tiles').innerHTML=t.join('');
+    o.t.push(`<button class="tile resume" data-open="${last.id}"><i>▶</i><div><h3>ಮುಂದುವರಿಸಿ</h3><p>${esc(label(last))} – ${n}/${last.n} ಉತ್ತರಿಸಲಾಗಿದೆ</p></div><span class="go">›</span></button>`)}
+  o.t.push(`<button class="tile" data-set="ss"><i>35</i><div><h3>ಸಮಾಜ ವಿಜ್ಞಾನ</h3><p>35 ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು • ${count('ss')} ಪ್ರಶ್ನೆಗಳು • ವಿವರಣೆ ಸಹಿತ</p></div><span class="go">›</span></button>`);
+  o.t.push(`<button class="tile" data-set="gk"><i>20</i><div><h3>ಸಾಮಾನ್ಯ ಅಧ್ಯಯನ</h3><p>20 ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು • ${count('gk')} ಪ್ರಶ್ನೆಗಳು</p></div><span class="go">›</span></button>`);
+  o.c.push(`<button class="tile" data-ca="1"><i>☰</i><div><h3>ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು 2026</h3><p>ಜನವರಿ – ಡಿಸೆಂಬರ್ • ತಿಂಗಳುವಾರು • ${CA?CA.length:'248'} ಘಟನೆಗಳು</p></div><span class="go">›</span></button>`);
+  o.c.push(`<a class="tile" href="calendar.html" style="color:inherit;text-decoration:none"><i>27</i><div><h3>ಅಚಲನ್ ಕ್ಯಾಲೆಂಡರ್ 2027</h3><p>ಸರ್ಕಾರಿ ರಜೆಗಳು • ಜನ್ಮದಿನಗಳು • ಪ್ರಮುಖ ದಿನಗಳು</p></div><span class="go">›</span></a>`);
+  o.c.push(`<a class="tile" href="cards.html" style="color:inherit;text-decoration:none"><i>12</i><div><h3>ಅಚಲನ್ ಕ್ಯಾಲೆಂಡರ್ ಫ್ಲ್ಯಾಶ್ ಕಾರ್ಡ್‌ಗಳು</h3><p>348 ಕಾರ್ಡ್ • ಜನ್ಮದಿನಗಳು, ಪ್ರಮುಖ ದಿನಗಳು • ತಿಂಗಳುವಾರು</p></div><span class="go">›</span></a>`);
+  o.m.push(`<button class="tile" data-virt="wr"><i>✗</i><div><h3>ತಪ್ಪಾದ ಪ್ರಶ್ನೆಗಳ ಅಭ್ಯಾಸ</h3><p>${store.wr.length?store.wr.length+' ಪ್ರಶ್ನೆಗಳು – ಸರಿಯಾಗಿ ಉತ್ತರಿಸಿದಾಗ ಪಟ್ಟಿಯಿಂದ ಹೋಗುತ್ತವೆ':'ನೀವು ತಪ್ಪಾಗಿ ಉತ್ತರಿಸಿದ ಪ್ರಶ್ನೆಗಳು ಇಲ್ಲಿ ಸೇರುತ್ತವೆ'}</p></div><span class="go">›</span></button>`);
+  o.m.push(`<button class="tile" data-virt="bm"><i>★</i><div><h3>ಉಳಿಸಿದ ಪ್ರಶ್ನೆಗಳು</h3><p>${store.bm.length?store.bm.length+' ಪ್ರಶ್ನೆಗಳು':'ಪ್ರಶ್ನೆಯ ಮೇಲಿನ ☆ ಒತ್ತಿ ಕಷ್ಟದ ಪ್ರಶ್ನೆಗಳನ್ನು ಉಳಿಸಿ'}</p></div><span class="go">›</span></button>`);
+  $('tiles').innerHTML=o[HT].join('');
 }
+$('htabs').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){HT=b.dataset.h;home()}});
+$('htabs').addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;const a=['t','c','m'];HT=a[(a.indexOf(HT)+d+3)%3];home();$('ht-'+HT).focus()});
 function list(set,fromTab){
   const S=SETS[set];
   const rows=IDX.filter(p=>p.set===set).map(p=>{const s=store[p.id],t=store[p.id+'#t'];const n=s?s.a.filter(x=>x!=null).length:0;
@@ -686,14 +703,14 @@ async function liveCheck(){
     if(QURL){try{const s=await getJ(QURL+'?a=state');LIVE.quiz=s.status==='open'}catch(e){}}
     liveDraw();if(!$('v-vid').classList.contains('hide'))vliveSet()}
   setTimeout(liveCheck,30000)}
-$('livego').addEventListener('click',()=>{const b=document.querySelector('#bnav button[data-go=vid]');if(b)b.click();liveDraw()});
+$('livego').addEventListener('click',()=>{vid();liveDraw()});
 document.getElementById('bnav').addEventListener('click',()=>setTimeout(liveDraw,50));
 setTimeout(liveCheck,1500);
 /* ---------- videos ---------- */
 const YT='UChUCLc8gA_HmsMLyrggrB8A';
 function frame(el,src,title,nofs){if(el.firstChild)return;const f=document.createElement('iframe');f.src=src;f.title=title;f.loading='lazy';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=!nofs;f.referrerPolicy='strict-origin-when-cross-origin';el.appendChild(f)}
 function vid(){
-  show('vid','vid');lqStart();nav('#videos');
+  show('vid','home');lqStart();nav('#videos');
   const off=!navigator.onLine;$('voff').classList.toggle('hide',!off);if(off)return;
   vliveSet();
   vlistLoad();
