@@ -37,6 +37,9 @@ h1,h2,h3{line-height:1.2;margin:0}
 #bnav button i{font-style:normal;font-size:18px}
 #bnav button.on{color:#1a1300;background:var(--gold);border-color:var(--gold);font-weight:700}
 @media (max-width:480px){#bnav{padding:0 10px 8px;gap:5px}#bnav button{font-size:14px;padding:4px 2px}#bnav button i{display:none}}
+#cnav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6px;max-width:860px;margin:0 auto;padding:0 16px 8px}
+#cnav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 6px;border:1px solid var(--line);border-radius:12px;background:var(--s2);color:var(--ink);text-decoration:none;font-size:16px;font-weight:700;line-height:1.2}
+@media (max-width:480px){#cnav{padding:0 10px 8px;gap:5px}#cnav a{font-size:15px}}
 .livebar{display:none;max-width:860px;margin:0 auto 8px;padding:0 16px}
 .livebar.on{display:block}
 .livebar button{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:0;border-radius:12px;background:#d7263d;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;animation:lbp 1.6s infinite}
@@ -55,6 +58,7 @@ h1,h2,h3{line-height:1.2;margin:0}
   <button data-go="ca"><i>☰</i>Current Affairs</button>
   <button data-go="vid"><i>▶</i>Videos</button>
 </nav>
+<nav id="cnav" aria-label="ಕ್ಯಾಲೆಂಡರ್"><a href="calendar.html">ಅಚಲನ್ ಕ್ಯಾಲೆಂಡರ್</a><a href="cards.html">ಅಚಲನ್ ಕ್ಯಾಲೆಂಡರ್ ಫ್ಲ್ಯಾಶ್ ಕಾರ್ಡ್‌ಗಳು</a></nav>
 <div class="livebar" id="livebar"><button id="livego"><i></i><span id="livetxt">ಈಗ ನೇರ ತರಗತಿ ನಡೆಯುತ್ತಿದೆ – ಇಲ್ಲಿ ಒತ್ತಿ ಸೇರಿ</span></button></div>
 </header>
 
@@ -412,6 +416,7 @@ function show(v,navKey){
   views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   $('back').classList.toggle('hide',v==='home'||v==='ca'||v==='vid'||(v==='list'&&navKey==='tests'));
   document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.go===navKey));
+  $('cnav').classList.toggle('hide',v==='quiz');
   if(v!=='quiz')stopTick();
   scrollTo(0,0);
 }
@@ -429,7 +434,8 @@ function home(){
   t.push(`<button class="tile" data-set="ss"><i>35</i><div><h3>ಸಮಾಜ ವಿಜ್ಞಾನ</h3><p>35 ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು • ${count('ss')} ಪ್ರಶ್ನೆಗಳು • ವಿವರಣೆ ಸಹಿತ</p></div><span class="go">›</span></button>`);
   t.push(`<button class="tile" data-set="gk"><i>20</i><div><h3>ಸಾಮಾನ್ಯ ಅಧ್ಯಯನ</h3><p>20 ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು • ${count('gk')} ಪ್ರಶ್ನೆಗಳು</p></div><span class="go">›</span></button>`);
   t.push(`<button class="tile" data-ca="1"><i>☰</i><div><h3>ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು 2026</h3><p>ಜನವರಿ – ಡಿಸೆಂಬರ್ • ತಿಂಗಳುವಾರು • ${CA?CA.length:'248'} ಘಟನೆಗಳು</p></div><span class="go">›</span></button>`);
-  t.push(`<a class="tile" href="cards.html" style="color:inherit;text-decoration:none"><i>12</i><div><h3>ಫ್ಲ್ಯಾಶ್ ಕಾರ್ಡ್‌ಗಳು</h3><p>348 ಕಾರ್ಡ್ • ಜನ್ಮದಿನಗಳು, ಪ್ರಮುಖ ದಿನಗಳು • ತಿಂಗಳುವಾರು</p></div><span class="go">›</span></a>`);
+  t.push(`<a class="tile" href="calendar.html" style="color:inherit;text-decoration:none"><i>27</i><div><h3>ಅಚಲನ್ ಕ್ಯಾಲೆಂಡರ್ 2027</h3><p>ಸರ್ಕಾರಿ ರಜೆಗಳು • ಜನ್ಮದಿನಗಳು • ಪ್ರಮುಖ ದಿನಗಳು</p></div><span class="go">›</span></a>`);
+  t.push(`<a class="tile" href="cards.html" style="color:inherit;text-decoration:none"><i>12</i><div><h3>ಅಚಲನ್ ಕ್ಯಾಲೆಂಡರ್ ಫ್ಲ್ಯಾಶ್ ಕಾರ್ಡ್‌ಗಳು</h3><p>348 ಕಾರ್ಡ್ • ಜನ್ಮದಿನಗಳು, ಪ್ರಮುಖ ದಿನಗಳು • ತಿಂಗಳುವಾರು</p></div><span class="go">›</span></a>`);
   t.push(`<button class="tile" data-virt="wr"><i>✗</i><div><h3>ತಪ್ಪಾದ ಪ್ರಶ್ನೆಗಳ ಅಭ್ಯಾಸ</h3><p>${store.wr.length?store.wr.length+' ಪ್ರಶ್ನೆಗಳು – ಸರಿಯಾಗಿ ಉತ್ತರಿಸಿದಾಗ ಪಟ್ಟಿಯಿಂದ ಹೋಗುತ್ತವೆ':'ನೀವು ತಪ್ಪಾಗಿ ಉತ್ತರಿಸಿದ ಪ್ರಶ್ನೆಗಳು ಇಲ್ಲಿ ಸೇರುತ್ತವೆ'}</p></div><span class="go">›</span></button>`);
   t.push(`<button class="tile" data-virt="bm"><i>★</i><div><h3>ಉಳಿಸಿದ ಪ್ರಶ್ನೆಗಳು</h3><p>${store.bm.length?store.bm.length+' ಪ್ರಶ್ನೆಗಳು':'ಪ್ರಶ್ನೆಯ ಮೇಲಿನ ☆ ಒತ್ತಿ ಕಷ್ಟದ ಪ್ರಶ್ನೆಗಳನ್ನು ಉಳಿಸಿ'}</p></div><span class="go">›</span></button>`);
   $('tiles').innerHTML=t.join('');
