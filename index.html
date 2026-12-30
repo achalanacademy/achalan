@@ -248,7 +248,7 @@ details.nav summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44p
 <style>
 .vid h2{color:var(--gold);margin:16px 0 4px}
 .vid .sub{color:var(--mut);margin:0 0 12px}
-.vid h3{margin:22px 0 8px;font-size:19px}
+.vid h3{margin:22px 0 8px;font-size:21px;scroll-margin-top:calc(var(--hh,170px) + 8px)}
 .vsearch{width:100%;margin:12px 0 10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:16px}
 .vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:14px}
 .vitem{display:flex;flex-direction:column;text-align:left;background:var(--s2);border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:0;color:var(--ink);cursor:pointer}
@@ -335,21 +335,57 @@ html.bigon{overflow:hidden}
 .livezone.big>#lq .pb{margin:4px 0;font-size:12.5px}.livezone.big>#lq button.pr{min-height:40px}.livezone.big>#lq .ax span:nth-child(even){display:none}}
 .live{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:6px}
 </style>
+<style>
+.vban{display:flex;align-items:center;gap:14px;width:100%;margin:6px 0 4px;padding:18px;border:0;border-radius:18px;background:#4a1d7a;color:#fff;text-align:left;min-height:120px}
+.vban b{display:block;font-size:24px;line-height:1.3;color:#ffd97a}
+.vban span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;line-height:1.4;margin-top:4px}
+.vban>div{flex:1}
+.vban svg{flex:none;width:52px;height:52px}
+.vtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:760px){.vtiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.vtiles button{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:128px;padding:16px;border:0;border-radius:16px;background:var(--c);color:#fff;text-align:left;font-size:20px;font-weight:700;line-height:1.3;overflow:hidden}
+.vtiles button::after{content:'→';font:700 26px/1 'Times New Roman',serif}
+.vtiles svg{position:absolute;right:12px;bottom:12px;width:58px;height:58px}
+.vh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.vh button{flex:none;border:0;background:none;color:var(--gold);font-size:17px;font-weight:700;min-height:44px;padding:0 4px}
+.vcs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
+.vcs button{flex:0 0 min(78%,300px);scroll-snap-align:start;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--s1);overflow:hidden;text-align:left}
+.vcs img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--s2)}
+.vcs b{display:block;padding:10px 14px 0;font-size:19px;line-height:1.3}
+.vcs small{display:block;padding:2px 14px 12px;font-size:15px;color:var(--gold)}
+.vf{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.vf button{flex:none;min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--s1);padding:4px 15px;font-size:16px}
+.vf button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1300;font-weight:700}
+.onair .vtop{display:none}
+</style>
 <main id="v-vid" class="wrap hide">
   <div class="vid">
     <h2>ವಿಡಿಯೋ ತರಗತಿಗಳು</h2>
     <p class="sub">ಅಚಲನ್ YouTube ಚಾನೆಲ್‌ನ ನೇರ ಮತ್ತು ಹಳೆಯ ತರಗತಿಗಳು. ವೀಕ್ಷಿಸಲು ಇಂಟರ್ನೆಟ್ ಬೇಕು.</p>
+    <div class="vtop">
+    <button class="vban hide" id="vban"><div><b>ಹೊಸ ವಿಡಿಯೋ</b><span id="vbant"></span></div><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="#ffd97a"/><path d="M21 16l17 10-17 10z" fill="#4a1d7a"/></svg></button>
+    <h3>ತರಗತಿಗಳನ್ನು ಆರಿಸಿ</h3>
+    <div class="vtiles" id="vtiles">
+      <button data-v="live" style="--c:#c2184b">ನೇರ<br>ತರಗತಿ<svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="42" cy="16" r="16" fill="#fff" opacity=".25"/><rect x="4" y="12" width="42" height="42" rx="8" fill="#ffc4d3"/><path d="M19 23l17 10-17 10z" fill="#c2184b"/></svg></button>
+      <button data-v="rec" style="--c:#0a7550">ರೆಕಾರ್ಡೆಡ್<br>ತರಗತಿಗಳು<svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="42" cy="16" r="16" fill="#fff" opacity=".2"/><rect x="2" y="16" width="50" height="34" rx="7" fill="#a6f0d2"/><path d="M22 25l14 8-14 8z" fill="#0a7550"/></svg></button>
+      <button data-v="test" style="--c:#1557b0">ಪ್ರಶ್ನೆ<br>ಪತ್ರಿಕೆಗಳು<svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="42" cy="16" r="16" fill="#fff" opacity=".2"/><rect x="6" y="10" width="38" height="44" rx="7" fill="#b5d6ff"/><path d="M14 22h22M14 31h22M14 40h13" stroke="#1557b0" stroke-width="4" stroke-linecap="round"/><path d="M34 50l3-9 12-13 6 6-12 13z" fill="#ffd97a"/></svg></button>
+      <button data-v="ca" style="--c:#7a4a2c">ಪ್ರಚಲಿತ<br>ವಿಡಿಯೋಗಳು<svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="42" cy="16" r="16" fill="#fff" opacity=".2"/><path d="M4 16q12-7 24 1v34q-12-8-24-1zM52 16q-12-7-24 1v34q12-8 24-1z" fill="#ffe0b0"/><path d="M28 17v34" stroke="#7a4a2c" stroke-width="2"/><path d="M10 25q6-3 12 0M10 33q6-3 12 0M34 25q6-3 12 0M34 33q6-3 12 0" stroke="#7a4a2c" stroke-width="3" fill="none"/></svg></button>
+    </div>
+    <div class="vh"><h3>ವಿಷಯವಾರು ಕೋರ್ಸ್‌ಗಳು</h3><button data-v="all">ಎಲ್ಲಾ ನೋಡಿ</button></div>
+    <div class="vcs" id="vcs"></div>
+    </div>
     <p class="vnote hide" id="voff">ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಇಲ್ಲ. ಸಂಪರ್ಕ ಬಂದ ನಂತರ ಮತ್ತೆ ತೆರೆಯಿರಿ.</p>
-    <h3><span class="live"></span>ನೇರ ತರಗತಿ</h3>
+    <h3 id="vliveh"><span class="live"></span>ನೇರ ತರಗತಿ</h3>
     <div class="livezone" id="livezone">
     <div class="vlivewrap" id="vlivewrap"><div class="vframe" id="vlive"></div><div class="vbar"><button id="vbig" aria-pressed="false">⛶ ದೊಡ್ಡ ಪರದೆ (ವಿಡಿಯೋ + ರಸಪ್ರಶ್ನೆ)</button></div></div>
     <div class="vidle" id="vidle"><b>ಈಗ ನೇರ ತರಗತಿ ಇಲ್ಲ</b><span>ಲೈವ್ ಆರಂಭವಾದಾಗ ಇಲ್ಲೇ ತಾನಾಗಿಯೇ ಕಾಣುತ್ತದೆ.</span><button id="vlivetry">ಲೈವ್ ಶುರುವಾಗಿದ್ದರೆ ಇಲ್ಲಿ ಒತ್ತಿ ▶</button></div>
     <section class="lq hide" id="lq" aria-live="polite"></section>
     </div>
-    <h3>ಎಲ್ಲಾ ವಿಡಿಯೋಗಳು</h3>
-    <div class="vframe" id="vall"></div>
+    <h3 id="vlh">ಎಲ್ಲಾ ವಿಡಿಯೋಗಳು</h3>
+    <div class="vframe hide" id="vall"></div>
     <p class="vnote" id="vnow"></p>
     <input class="vsearch" id="vq" type="search" placeholder="ವಿಡಿಯೋ ಹುಡುಕಿ… (ಉದಾ: ಮೌರ್ಯ, ಪ್ರಚಲಿತ)" aria-label="ವಿಡಿಯೋ ಹುಡುಕಿ">
+    <div class="vf" id="vf"></div>
     <div class="vlist" id="vlist"></div>
     <a class="ytbtn" href="https://www.youtube.com/@achalanacademy" target="_blank" rel="noopener">▶ YouTube ನಲ್ಲಿ ತೆರೆಯಿರಿ / Subscribe ಮಾಡಿ</a>
   </div>
@@ -614,7 +650,7 @@ function drawCA(){
 
 $('dn').addEventListener('toggle',()=>{const f=$('dnf');if($('dn').open&&!f.src)f.src='https://drive.google.com/embeddedfolderview?id=1Roj65hmhVKilLCWPGvCtmzqgyjF8f0Cq#list'});
 let VLFORCE=false;
-function vliveSet(){const on=VLFORCE||LIVE.yt||LIVE.quiz||BIG;$('vidle').classList.toggle('on',!on);$('vlivewrap').classList.toggle('off',!on);
+function vliveSet(){$('v-vid').classList.toggle('onair',!!(LIVE.yt||LIVE.quiz||BIG));const on=VLFORCE||LIVE.yt||LIVE.quiz||BIG;$('vidle').classList.toggle('on',!on);$('vlivewrap').classList.toggle('off',!on);
   if(on&&navigator.onLine)frame($('vlive'),'https://www.youtube.com/embed/live_stream?channel='+YT+'&autoplay=0&fs=0&playsinline=1','ಅಚಲನ್ ನೇರ ತರಗತಿ',true);
   $('vlivewrap').classList.toggle('stick',on&&!$('lq').classList.contains('hide'));
   document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px')}
@@ -662,19 +698,46 @@ function vid(){
   vliveSet();
   vlistLoad();
 }
+/* Courses are made from the video titles, so new uploads join the right one by themselves.
+   The first rule that fits wins; a live class that fits none counts as history, any other video as current affairs. */
+const VC=[['kar','ಕರ್ನಾಟಕದ ಇತಿಹಾಸ',/Karnataka History|ಕರ್ನಾಟಕದ ಇತಿಹಾಸ|ಶಾತವಾಹನ|ಕದಂಬ|ಗಂಗರು|ಚಾಲುಕ್ಯ|ರಾಷ್ಟ್ರಕೂಟ|ಹೊಯ್ಸಳ|ವಿಜಯನಗರ|ಬಹಮನಿ|ಒಡೆಯರ್/i],
+  ['mcq','ಇತಿಹಾಸ MCQ ಚರ್ಚೆ',/MCQ/i],
+  ['his','ಪ್ರಾಚೀನ ಇತಿಹಾಸ',/History|ಇತಿಹಾಸ|ತಿಹಾಸಿಕ|ನಾಗರಿಕತೆ|ಸಾಮ್ರಾಜ್ಯ|ಶಿಲಾಯುಗ|ಧೋಲಾವೀರ/i],
+  ['ca','ಪ್ರಚಲಿತ ಮತ್ತು ಮಾಹಿತಿ',null]];
+const VO=['his','kar','mcq','ca'];
+const vcat=v=>(VC.find(c=>c[2]&&c[2].test(v.title))||(v.kind==='live'?VC[2]:VC[3]))[0];
+let VF='all';
+const vname=f=>f==='all'?'ಎಲ್ಲಾ ವಿಡಿಯೋಗಳು':f==='rec'?'ರೆಕಾರ್ಡೆಡ್ ತರಗತಿಗಳು':VC.find(c=>c[0]===f)[1];
+/* History courses play in teaching order (first class first); everything else newest first. */
+const vof=f=>f==='all'?VL:f==='rec'?VL.filter(v=>v.kind==='live'):(l=>f==='kar'||f==='his'?l.reverse():l)(VL.filter(v=>vcat(v)===f));
+function vtop(){
+  $('vban').classList.remove('hide');
+  const n=VL.filter(v=>v.date).sort((a,b)=>b.date.localeCompare(a.date))[0]||VL[0];$('vban').dataset.id=n.id;$('vbant').textContent=n.title;
+  $('vcs').innerHTML=VO.map(f=>[VC.find(c=>c[0]===f),vof(f)]).filter(x=>x[1].length).map(([c,l])=>`<button data-v="${c[0]}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${l[0].id}/mqdefault.jpg"><b>${c[1]}</b><small>${l.length} ವಿಡಿಯೋ${l.length>1?'ಗಳು':''}</small></button>`).join('');
+}
+function vpick(f){VF=f;VSHOW=24;$('vq').value='';vdraw();$('vlh').scrollIntoView({behavior:'smooth',block:'start'})}
+$('v-vid').addEventListener('click',e=>{const b=e.target.closest('[data-v]');
+  if(e.target.closest('#vban')){const v=VL.find(x=>x.id===$('vban').dataset.id);vplay(v.id,v.title,true);$('vall').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(!b)return;const k=b.dataset.v;
+  if(k==='live')return $('vliveh').scrollIntoView({behavior:'smooth',block:'start'});
+  if(k==='test')return tests();
+  if(VL&&VL.length)vpick(k)});
 let VL=null,VSHOW=24,VCUR='';
-function vplay(id,title,auto){const el=$('vall');el.innerHTML='';frame(el,'https://www.youtube.com/embed/'+id+'?rel=0',title);VCUR=id;
+function vplay(id,title,auto){const el=$('vall');el.innerHTML='';el.classList.remove('hide');frame(el,'https://www.youtube.com/embed/'+id+'?rel=0',title);VCUR=id;
   $('vnow').innerHTML=(auto?'<b style="color:var(--gold)">ಪ್ಲೇಯರ್‌ನ ▶ ಒತ್ತಿ ನೋಡಿ:</b> ':'▶ ')+esc(title)+' &nbsp;<a href="https://youtu.be/'+id+'" target="_blank" rel="noopener" style="color:var(--gold)">YouTube ನಲ್ಲಿ ತೆರೆಯಿರಿ ↗</a>';
   document.querySelectorAll('.vitem').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
 async function vlistLoad(){
   if(!VL){try{VL=(await (await fetch('videos.json',{cache:'no-cache'})).json()).videos||[]}catch(e){VL=[]}}
-  if(!VL.length){frame($('vall'),'https://www.youtube.com/embed/videoseries?list=UU'+YT.slice(2),'ಅಚಲನ್ ವಿಡಿಯೋಗಳು');$('vq').classList.add('hide');return}
-  if(!VCUR)vplay(VL[0].id,VL[0].title,false);
+  if(!VL.length){$('vall').classList.remove('hide');$('vf').classList.add('hide');document.querySelector('.vtop .vh').classList.add('hide');frame($('vall'),'https://www.youtube.com/embed/videoseries?list=UU'+YT.slice(2),'ಅಚಲನ್ ವಿಡಿಯೋಗಳು');$('vq').classList.add('hide');return}
+  vtop();
   vdraw();
 }
 function vdraw(){
   const q=($('vq').value||'').trim().toLowerCase();
-  const all=q?VL.filter(v=>v.title.toLowerCase().includes(q)):VL;
+  const all=q?VL.filter(v=>v.title.toLowerCase().includes(q)):vof(VF);
+  $('vlh').textContent=q?'ಹುಡುಕಾಟದ ಫಲಿತಾಂಶ':vname(VF);
+  $('vf').innerHTML=['all','rec',...VO].map(f=>[f,vof(f).length]).filter(x=>x[1]).map(([f,n])=>`<button data-v="${f}" aria-pressed="${!q&&f===VF}">${vname(f)} (${n})</button>`).join('');
+  {const a=$('vf').querySelector('[aria-pressed=true]');if(a)$('vf').scrollLeft=a.offsetLeft-$('vf').offsetLeft-20}
   const list=all.slice(0,q?200:VSHOW);
   $('vlist').innerHTML=list.map(v=>'<button class="vitem'+(v.id===VCUR?' on':'')+'" data-id="'+v.id+'"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg"><span>'+esc(v.title)+(v.kind==='live'?'<small>● ನೇರ ತರಗತಿ</small>':(v.date?'<small>'+v.date.split('-').reverse().join('-')+'</small>':''))+'</span></button>').join('')
     +(!q&&all.length>VSHOW?'<button class="vmore" id="vmore">ಇನ್ನಷ್ಟು ವಿಡಿಯೋಗಳು ('+(all.length-VSHOW)+')</button>':'')
