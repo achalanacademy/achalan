@@ -111,6 +111,57 @@ h1,h2,h3{line-height:1.2;margin:0}
 #vtop h2{font-size:27px;line-height:1.5;margin:10px 0 8px}
 </style>
 <main id="v-home" class="wrap">
+  <!-- New Year 2027 greeting: shows by itself until 10 Jan 2027, then hides. -->
+  <style>
+  .ny{margin:14px 0 6px;border-radius:20px;overflow:hidden;background:#101c46;border:1px solid #e6b84f80}
+  .ny summary{position:relative;display:block;list-style:none;cursor:pointer;min-height:206px;padding:20px 18px 18px;overflow:hidden;background:linear-gradient(#0d1738,#2b2558 55%,#8a3b3f)}
+  .ny summary::-webkit-details-marker{display:none}
+  .ny summary:focus-visible{outline-offset:-4px;border-radius:20px}
+  .ny .sky{overflow:visible;position:absolute;inset:0;width:100%;height:100%}
+  .ny .tx{position:relative;max-width:66%}
+  .ny .tx b{display:block;font-size:23px;line-height:1.35;color:#fff}
+  .ny .tx strong{display:block;font:700 62px/1 'Times New Roman',Times,serif;color:#ffd97a;margin:4px 0 8px}
+  .ny .tx span{display:block;font-size:18px;line-height:1.45;color:#fff}
+  .ny .ch{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;background:#0b1630b3;display:grid;place-items:center;transition:transform .2s}
+  .ny[open] .ch{transform:rotate(180deg)}
+  .ny .msg{padding:16px 18px 18px}
+  .ny .msg p{margin:0 0 10px;font-size:18px;line-height:1.65}
+  .ny .msg p.w{color:#ffd97a;font-weight:700;font-size:20px}
+  .ny .act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+  .ny .act a{display:grid;place-items:center;text-align:center;min-height:50px;padding:6px 8px;border-radius:12px;font-size:16px;line-height:1.3;font-weight:700;text-decoration:none;background:var(--s2);border:1px solid var(--line);color:var(--ink)}
+  .ny .act a.g{background:var(--gold);border-color:var(--gold);color:#1a1300}
+  .ny .st{animation:nyt 2.8s ease-in-out infinite}.ny .st.b{animation-delay:1.4s}
+  @keyframes nyt{50%{opacity:.25}}
+  @media(min-width:600px){.ny summary{min-height:220px;padding:26px 28px}.ny .tx b{font-size:28px}.ny .tx strong{font-size:78px}.ny .tx span{font-size:20px}.ny .msg{padding:20px 28px 24px}}
+  </style>
+  <details class="ny hide" id="ny">
+    <summary>
+      <svg class="sky" viewBox="100 0 300 210" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+        <defs><radialGradient id="nys"><stop offset="0" stop-color="#ffc861" stop-opacity=".75"/><stop offset="1" stop-color="#ffc861" stop-opacity="0"/></radialGradient></defs>
+        <g fill="#ffe9b8"><g class="st"><circle cx="40" cy="14" r="1.4"/><circle cx="214" cy="26" r="1.8"/><circle cx="330" cy="22" r="1.4"/><circle cx="286" cy="62" r="1.3"/></g><g class="st b"><circle cx="126" cy="10" r="1.3"/><circle cx="262" cy="16" r="1.5"/><circle cx="380" cy="70" r="1.6"/><circle cx="236" cy="78" r="1.2"/></g></g>
+        <circle cx="318" cy="112" r="86" fill="url(#nys)"/><circle cx="318" cy="112" r="31" fill="#ffd97a"/>
+        <path fill="#4a2a55" d="M150 210l62-46 34 18 40-34 44 30 40-26 30 20v38z"/>
+        <path fill="#1a1c46" d="M196 210l46-32 24-6 34-52 14-8 16 6 30 44 22 10 18 20v18z"/>
+        <path fill="none" stroke="#ffd97a" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 6" d="M262 208q34-10 20-24t18-24 8-38"/>
+        <path stroke="#fff" stroke-width="2" d="M313 113V88"/><path fill="#e0353d" d="M314 88l20 6-20 7z"/>
+        <path fill="#0b1630" d="M-900 215v-19h900q90-16 190-4t210-2v25z"/>
+      </svg>
+      <div class="tx"><b>ಹೊಸ ವರ್ಷದ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು</b><strong>2027</strong><span>ಗುರಿ ಅಚಲವಾಗಿರಲಿ,<br>ಗೆಲುವು ನಿಮ್ಮದಾಗಲಿ!</span></div>
+      <i class="ch" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 6l6 6 6-6" fill="none" stroke="#ffd97a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+    </summary>
+    <div class="msg">
+      <p>ಕ್ಯಾಲೆಂಡರ್ ಬದಲಾದರೆ ವರ್ಷ ಹೊಸದಾಗುತ್ತದೆ; ಪ್ರತಿದಿನದ ಅಭ್ಯಾಸ ಬದಲಾದರೆ ಬದುಕೇ ಹೊಸದಾಗುತ್ತದೆ.</p>
+      <p>ಕಳೆದ ವರ್ಷದ ಸೋಲುಗಳು ಪಾಠವಾಗಲಿ. ಹೊಸ ವರ್ಷದ ಪ್ರತಿ ದಿನವೂ ಗುರಿಯತ್ತ ಒಂದು ಹೆಜ್ಜೆಯಾಗಲಿ.</p>
+      <p class="w">2027 ನಿಮ್ಮ ಯಶಸ್ಸಿನ ವರ್ಷವಾಗಲಿ!<br>– ಅಚಲನ್</p>
+      <div class="act"><a class="g" id="nyw" href="#" target="_blank" rel="noopener">WhatsApp ನಲ್ಲಿ ಹಂಚಿ</a><a href="calendar.html">2027 ಕ್ಯಾಲೆಂಡರ್ ನೋಡಿ</a></div>
+    </div>
+  </details>
+  <script>
+  if(Date.now()<Date.parse('2027-01-11T00:00:00+05:30')){
+    document.getElementById('ny').classList.remove('hide');
+    document.getElementById('nyw').href='https://wa.me/?text='+encodeURIComponent('*ಹೊಸ ವರ್ಷ 2027ರ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು!*\n\nಕ್ಯಾಲೆಂಡರ್ ಬದಲಾದರೆ ವರ್ಷ ಹೊಸದಾಗುತ್ತದೆ; ಪ್ರತಿದಿನದ ಅಭ್ಯಾಸ ಬದಲಾದರೆ ಬದುಕೇ ಹೊಸದಾಗುತ್ತದೆ.\n\nಗುರಿ ಅಚಲವಾಗಿರಲಿ, ಗೆಲುವು ನಿಮ್ಮದಾಗಲಿ!\n– ಅಚಲನ್\nhttps://achalanacademy.com');
+  }
+  </script>
     <div class="vtop vid" id="vtop">
     <h2>ಅಚಲನ್ ಯೂಟ್ಯೂಬ್ ಚಾನಲ್</h2>
     <button class="vban hide" id="vban"><div><b>Latest Video</b><span id="vbant"></span></div><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="#ffd97a"/><path d="M21 16l17 10-17 10z" fill="#4a1d7a"/></svg></button>
