@@ -575,6 +575,7 @@ function chooseMode(id){
   <div class="tiles">
    <button class="tile" data-start="p:${id}"><i>✎</i><div><h3>ಅಭ್ಯಾಸ ಮಾದರಿ</h3><p>ಉತ್ತರ ಒತ್ತಿದ ತಕ್ಷಣ ಸರಿ/ತಪ್ಪು ಮತ್ತು ವಿವರಣೆ • ${n?n+'/'+p.n+' ಉತ್ತರಿಸಲಾಗಿದೆ':'ಸಮಯದ ಮಿತಿ ಇಲ್ಲ'}</p></div><span class="go">›</span></button>
    <button class="tile" data-start="t:${id}"><i>⏱</i><div><h3>ಪರೀಕ್ಷಾ ಮಾದರಿ</h3><p>ನೈಜ ಪರೀಕ್ಷೆಯಂತೆ • ${tState}</p></div><span class="go">›</span></button>
+   <a class="tile" href="exam.html?id=${id}" style="color:inherit;text-decoration:none"><i>🖥</i><div><h3>ಆನ್‌ಲೈನ್ ಪರೀಕ್ಷಾ ಕೊಠಡಿ (CBT)</h3><p>ಸೂಚನೆಗಳು • ಪ್ರಶ್ನೆ ಪಟ್ಟಿ • ಪರಿಶೀಲನೆಗೆ ಗುರುತಿಸಿ • +1/−0.25 ಋಣಾತ್ಮಕ ಅಂಕ • ವಿಷಯವಾರು ವಿಶ್ಲೇಷಣೆ</p></div><span class="go">›</span></a>
   </div>`;
   show('mode','tests');nav('#'+id);
 }
